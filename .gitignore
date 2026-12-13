@@ -4,3 +4,4 @@ output
 .remotion
 *.log
 previews/*/
+public/voice/

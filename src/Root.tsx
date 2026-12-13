@@ -17,7 +17,7 @@ import { Scene7Cta } from "./scenes/Scene7Cta";
 import "./lib/theme";
 import { Reel, reelMetadata } from "./studio/Reel";
 import type { ReelConfig } from "./studio/types";
-import sample from "../videos/cafe-offer.json";
+import sample from "../videos/examples/cafe-offer.json";
 
 const SCENES = [Scene1Hook, Scene2Problem, Scene3Brand, Scene4Offer, Scene5Dashboard, Scene6Slots, Scene7Cta];
 

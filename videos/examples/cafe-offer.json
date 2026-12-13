@@ -1,5 +1,5 @@
 {
-  "$schema": "../.claude/skills/viral-reel-creator/references/schema.json",
+  "$schema": "../../.claude/skills/viral-reel-creator/references/schema.json",
   "slug": "cafe-offer",
   "title": "Brew Bay weekend combo",
   "theme": "sunset-pop",

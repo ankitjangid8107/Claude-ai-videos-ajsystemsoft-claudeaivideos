@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, type CalculateMetadataFunction } from "remotion";
 import type { ReelConfig, SceneConfig } from "./types";
 import { applyStyle, resolveTheme } from "./themes";
-import { buildTimeline, W, H } from "./timing";
+import { buildTimeline, VO_LEAD, W, H } from "./timing";
 import { ReelCtx, SceneClock, ThemeCtx } from "./ctx";
 import { StudioBackground } from "./components/Background";
 import { Captions, ProgressBar, TopBar } from "./components/Overlay";
@@ -62,7 +62,12 @@ export const Reel: React.FC<ReelProps> = ({ config: cfg }) => {
           {cfg.captions !== false && <Captions tl={tl} />}
           {cfg.progressBar !== false && <ProgressBar />}
           {a.voiceover && <Audio src={staticFile(a.voiceover)} volume={a.voiceoverVolume ?? 1} />}
-          {a.bgm && <Audio src={staticFile(a.bgm)} volume={a.bgmVolume ?? (a.voiceover ? 0.12 : 0.35)} loop />}
+          {cfg.voiceClips?.map((c, i) => c && tl.scenes[i] ? (
+            <Sequence key={`vo${i}`} from={tl.scenes[i].start + Math.round(tl.fps * VO_LEAD)} durationInFrames={Math.ceil(tl.fps * (c.seconds + 0.2))} layout="none">
+              <Audio src={staticFile(c.src)} volume={cfg.voice?.volume ?? 1} />
+            </Sequence>
+          ) : null)}
+          {a.bgm && <Audio src={staticFile(a.bgm)} volume={a.bgmVolume ?? (a.voiceover || cfg.voiceClips?.length ? 0.1 : 0.35)} loop />}
           {a.sfx &&
             tl.scenes.slice(1).map((sc, i) => (
               <Sequence key={`sfx${i}`} from={Math.max(0, sc.start - ov)} durationInFrames={Math.round(tl.fps * 1.5)} layout="none">

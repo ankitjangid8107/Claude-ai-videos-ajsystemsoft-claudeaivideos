@@ -3,6 +3,9 @@
 Config-driven 4K Instagram Reel engine (Remotion + React). **One reel = one JSON file in `videos/`.**
 The animation code is finished and reusable. Your job is only to write the config.
 
+## Phone users (no PC) — read this first
+If the user is on a phone, has no PC, or only gave you the GitHub link + a topic: follow the "If you are an AI assistant" block at the top of README.md. Reply with only the minified reel JSON and the 4 Reel Studio steps. Don't clone, install or render. Never ask for an ElevenLabs key; it goes only into the Reel Studio page. `style.bg` / `style.motion` only change the phone studio's look.
+
 ## Low-token workflow (MANDATORY)
 1. Do **NOT** open or scan `src/`, `scripts/`, `public/` or `node_modules/`. Never rewrite animation/render code to make a video.
 2. Read only: this file + `.claude/skills/viral-reel-creator/SKILL.md`
@@ -30,7 +33,7 @@ Pick the closest theme as base, then add `style` to override it. All optional; h
 `background` 1 hex (flat) or 2–3 (gradient; dark/light text auto) · `text` · `subtext` · `accent` (buttons/icons/glow) · `accent2` · `highlight` (*power* words) ·
 `font` bold|clean|tech|classic(serif, elegant) · `uppercase` · `cards` glass|solid|outline|brutal · `corners` sharp|soft|round · `glow` · `pattern` dots|lines|none · `captions` pill|box|bare · `transition`.
 Mood → values: luxury = dark bg + gold/rose accent + classic + glass · playful = light pastel + round + pill · techy = dark + neon + tech + lines · minimal = white + one accent + clean + solid · bold = black/yellow + brutal + uppercase.
-Example: `"style": { "background": ["#140B10","#24121C"], "accent": "#E8A598", "font": "classic", "cards": "glass", "glow": true }` (see `videos/salon-bridal-glow.json`).
+Example: `"style": { "background": ["#140B10","#24121C"], "accent": "#E8A598", "font": "classic", "cards": "glass", "glow": true }` (see `videos/examples/salon-bridal-glow.json`).
 
 ## Scene types (combine in any order, 4–8 scenes, ~15–35 s total)
 | type | required | optional |

@@ -13,7 +13,11 @@ const MIN: Record<SceneConfig["type"], number> = {
   "offer-price-reveal": 3.6, "steps-timeline": 3, "cta-outro": 4,
 };
 
-export const sceneSeconds = (sc: SceneConfig): number => {
+/** Gap between a scene's start and its voice clip, and the tail after it (seconds). */
+export const VO_LEAD = 0.25, VO_TAIL = 0.45;
+
+export const sceneSeconds = (sc: SceneConfig, voice?: number): number => {
+  if (voice) return Math.max(sc.duration ?? 0, VO_LEAD + voice + VO_TAIL, sc.type === "hook-slam" ? 1.6 : 2.2);
   if (sc.duration) return sc.duration;
   const speech = splitWords(sc.say).length * 0.34 + 0.7;
   let min = MIN[sc.type];
@@ -36,8 +40,8 @@ export const buildTimeline = (cfg: ReelConfig): Timeline => {
   const fps = cfg.fps ?? 30;
   const overlap = Math.round(fps * 0.4);
   let t = 0;
-  const scenes = cfg.scenes.map((sc) => {
-    const d = Math.round(sceneSeconds(sc) * fps);
+  const scenes = cfg.scenes.map((sc, i) => {
+    const d = Math.round(sceneSeconds(sc, cfg.voiceClips?.[i]?.seconds) * fps);
     const r = { start: t, end: t + d };
     t += d;
     return r;
@@ -46,8 +50,9 @@ export const buildTimeline = (cfg: ReelConfig): Timeline => {
   cfg.scenes.forEach((sc, i) => {
     const ws = splitWords(sc.say);
     if (!ws.length) return;
-    const a = scenes[i].start + Math.round(fps * 0.18);
-    const b = scenes[i].end - Math.round(fps * 0.22);
+    const vo = cfg.voiceClips?.[i]?.seconds;
+    const a = scenes[i].start + Math.round(fps * (vo ? VO_LEAD : 0.18));
+    const b = vo ? a + Math.round(fps * vo) : scenes[i].end - Math.round(fps * 0.22);
     const weights = ws.map((w) => w.replace(/\*/g, "").length + 2.5);
     const sum = weights.reduce((x, y) => x + y, 0);
     let cur = a;

@@ -1,5 +1,5 @@
 {
-  "$schema": "../.claude/skills/viral-reel-creator/references/schema.json",
+  "$schema": "../../.claude/skills/viral-reel-creator/references/schema.json",
   "slug": "salon-bridal-glow",
   "title": "Bridal makeup offer — custom black + rose gold style",
   "theme": "luxury-white-gold",

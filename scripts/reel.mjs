@@ -7,6 +7,7 @@ import { execFileSync, spawn } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { validateFile, ROOT } from "./lib/validate.mjs";
+import { loadClips } from "./lib/voice.mjs";
 
 const [cmd = "help", target, ...flags] = process.argv.slice(2);
 const flag = (k) => flags.concat(target?.startsWith("--") ? [target] : []).find((f) => f.startsWith(`--${k}=`))?.split("=")[1];
@@ -42,7 +43,8 @@ function validate(file, quiet = false) {
 
 // keep in sync with src/studio/timing.ts → sceneSeconds()
 const MIN = { "hook-slam": 2.4, "problem-callout": 3, "feature-cards": 3, "mockup-showcase": 3.2, "offer-price-reveal": 3.6, "steps-timeline": 3, "cta-outro": 4 };
-const secs = (s) => {
+const secs = (s, vo) => {
+  if (vo) return Math.max(s.duration ?? 0, 0.25 + vo + 0.45, s.type === "hook-slam" ? 1.6 : 2.2);
   if (s.duration) return s.duration;
   const speech = (s.say ?? "").trim().split(/\s+/).filter(Boolean).length * 0.34 + 0.7;
   let min = MIN[s.type];
@@ -57,7 +59,7 @@ async function render({ legacy, file, slug }, scale, label) {
   const { bundle } = await import("@remotion/bundler");
   const { renderMedia, selectComposition } = await import("@remotion/renderer");
   const { enableTailwind } = await import("@remotion/tailwind");
-  const cfg = legacy ? null : validate(file);
+  const cfg = legacy ? null : withVoice(validate(file), slug);
   const id = legacy ? "AJReel" : "Reel";
   const inputProps = cfg ? { config: cfg } : {};
   const out = path.join(ROOT, "output", legacy ? `christmas-offer-${label}.mp4` : `${slug}-${label}.mp4`);
@@ -95,7 +97,7 @@ async function render({ legacy, file, slug }, scale, label) {
   const dur = (total / comp.fps).toFixed(3);
   let audio = null;
   if (legacy) audio = path.join(ROOT, "public/voiceover.mp3");
-  else if (cfg.audio && (cfg.audio.bgm || cfg.audio.voiceover || cfg.audio.sfx)) {
+  else if (cfg.voiceClips || (cfg.audio && (cfg.audio.bgm || cfg.audio.voiceover || cfg.audio.sfx))) {
     audio = path.join(work, "audio.aac");
     await renderMedia({ ...common, codec: "aac", frameRange: [0, total - 1], outputLocation: audio });
   }
@@ -105,11 +107,18 @@ async function render({ legacy, file, slug }, scale, label) {
   console.log(green(`✔ Done in ${Math.round((Date.now() - t0) / 1000)}s → ${out}`));
 }
 
+/** Attach generated ElevenLabs clips (public/voice/<slug>/) if they match the config. */
+function withVoice(cfg, slug) {
+  const clips = loadClips(cfg, slug);
+  if (clips) console.log(green(`🎙 Using voiceover: ${clips.filter(Boolean).length} clips from public/voice/${slug}/`));
+  return clips ? { ...cfg, voiceClips: clips } : cfg;
+}
+
 async function stills(t) {
   const { bundle } = await import("@remotion/bundler");
   const { renderStill, selectComposition } = await import("@remotion/renderer");
   const { enableTailwind } = await import("@remotion/tailwind");
-  const cfg = validate(t.file);
+  const cfg = withVoice(validate(t.file), t.slug);
   const fps = cfg.fps ?? 30;
   const dir = path.join(ROOT, "previews", t.slug);
   mkdirSync(dir, { recursive: true });
@@ -117,7 +126,7 @@ async function stills(t) {
   const comp = await selectComposition({ serveUrl, id: "Reel", inputProps: { config: cfg } });
   let start = 0;
   for (const [i, s] of cfg.scenes.entries()) {
-    const d = Math.round(secs(s) * fps);
+    const d = Math.round(secs(s, cfg.voiceClips?.[i]?.seconds) * fps);
     const frame = Math.min(comp.durationInFrames - 1, start + Math.round(d * 0.72));
     const out = path.join(dir, `${i + 1}-${s.type}.png`);
     await renderStill({ composition: comp, serveUrl, inputProps: { config: cfg }, frame, output: out, imageFormat: "png" });
@@ -150,7 +159,7 @@ switch (cmd) {
     let props = [];
     if (!t.legacy) {
       const p = path.join(os.tmpdir(), `reel-props-${t.slug}.json`);
-      writeFileSync(p, JSON.stringify({ config: validate(t.file) }));
+      writeFileSync(p, JSON.stringify({ config: withVoice(validate(t.file), t.slug) }));
       props = [`--props=${p}`];
     }
     const args = [path.join(ROOT, "node_modules/@remotion/cli/remotion-cli.js"), "studio", "src/index.ts", ...props];

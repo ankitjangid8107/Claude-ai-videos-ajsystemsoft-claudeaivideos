@@ -1,5 +1,7 @@
 # Free Claude account? Start here (3 steps, ~2 messages)
 
+**No PC? Use `PHONE_START_HERE.md` instead** (everything runs in the phone's browser).
+
 You don't need a paid plan. Claude only writes a small JSON file; your computer renders the 4K video.
 
 ## Step 0 — one-time setup on your computer
