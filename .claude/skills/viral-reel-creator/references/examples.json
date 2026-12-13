@@ -1,0 +1,162 @@
+[
+ {
+  "slug": "ai-website-launch",
+  "title": "AI website builder launch",
+  "theme": "viral-dark-neon",
+  "language": "hinglish",
+  "brand": {
+   "name": "AJ System Soft",
+   "website": "ajsystemsoft.in",
+   "whatsapp": "+91 90000 00000",
+   "handle": "@ajsystemsoft"
+  },
+  "topBar": {
+   "text": "ajsystemsoft.in",
+   "badge": "New launch"
+  },
+  "scenes": [
+   {
+    "type": "hook-slam",
+    "kicker": "Business owners",
+    "text": "Website banwana ab *5 din* ka kaam",
+    "icon": "rocket",
+    "say": "Website banwana ab sirf *5 din* ka kaam."
+   },
+   {
+    "type": "problem-callout",
+    "title": "Customers *Google* pe dhundhte hain",
+    "stat": {
+     "value": 87,
+     "suffix": "%",
+     "label": "log online check karke kharidte hain"
+    },
+    "say": "87 percent log online check karke hi kharidte hain."
+   },
+   {
+    "type": "mockup-showcase",
+    "title": "Aapka *apna* dashboard",
+    "subtitle": "Orders, leads, payments: sab live",
+    "device": "phone",
+    "screen": {
+     "appName": "My Store",
+     "metrics": [
+      {
+       "label": "Leads",
+       "value": "312"
+      },
+      {
+       "label": "Sales",
+       "value": "+42%"
+      }
+     ],
+     "rows": [
+      "New lead from Google",
+      "UPI payment received",
+      "5★ review added"
+     ]
+    },
+    "say": "Orders, leads aur payments, sab ek *dashboard* pe."
+   },
+   {
+    "type": "feature-cards",
+    "title": "Sab kuch *included*",
+    "layout": "list",
+    "items": [
+     {
+      "icon": "globe",
+      "title": "Custom website"
+     },
+     {
+      "icon": "smartphone",
+      "title": "Mobile app"
+     },
+     {
+      "icon": "shield",
+      "title": "Free SSL & hosting"
+     },
+     {
+      "icon": "message",
+      "title": "WhatsApp support"
+     }
+    ],
+    "say": "Website, app, hosting aur WhatsApp support, sab included."
+   },
+   {
+    "type": "offer-price-reveal",
+    "label": "Launch offer",
+    "oldPrice": "₹25,000",
+    "newPrice": "₹9,999",
+    "badge": "60% OFF",
+    "note": "Pehle *50* clients ke liye",
+    "urgency": "Offer ends Sunday",
+    "say": "Launch offer, sirf *9,999* mein."
+   },
+   {
+    "type": "cta-outro",
+    "headline": "Apni website *aaj* shuru karo",
+    "cta": "DM \"WEBSITE\"",
+    "keyword": "WEBSITE",
+    "say": "Comment karo *WEBSITE*, details DM mein."
+   }
+  ]
+ },
+ {
+  "slug": "gym-transformation",
+  "title": "90-day gym plan",
+  "theme": "bold-creator",
+  "language": "english",
+  "brand": {
+   "name": "Iron Pulse Gym",
+   "handle": "@ironpulse"
+  },
+  "scenes": [
+   {
+    "type": "hook-slam",
+    "text": "Stop wasting your *gym* time",
+    "icon": "dumbbell",
+    "say": "Stop wasting your *gym* time."
+   },
+   {
+    "type": "problem-callout",
+    "title": "Random workouts *don't* work",
+    "myth": "More hours = more results",
+    "truth": "A *plan* beats hard work",
+    "say": "Random workouts don't work. A plan does."
+   },
+   {
+    "type": "steps-timeline",
+    "title": "The *90-day* system",
+    "steps": [
+     {
+      "title": "Body scan",
+      "text": "Know your numbers"
+     },
+     {
+      "title": "Custom plan",
+      "text": "Diet + training"
+     },
+     {
+      "title": "Weekly check-in",
+      "text": "Coach tracks you"
+     }
+    ],
+    "say": "Scan, plan, and weekly coach check-ins."
+   },
+   {
+    "type": "offer-price-reveal",
+    "label": "New members",
+    "newPrice": "FREE",
+    "note": "First *7 days* on us",
+    "urgency": "Only 20 spots",
+    "say": "Your first week is *free*."
+   },
+   {
+    "type": "cta-outro",
+    "headline": "Start your *90 days*",
+    "cta": "Comment \"FIT\"",
+    "keyword": "FIT",
+    "say": "Comment *FIT* to start."
+   }
+  ]
+ }
+]

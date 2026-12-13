@@ -1,0 +1,26 @@
+{
+  "$schema": "../.claude/skills/viral-reel-creator/references/schema.json",
+  "slug": "cafe-offer",
+  "title": "Brew Bay weekend combo",
+  "theme": "sunset-pop",
+  "fps": 30,
+  "language": "hinglish",
+  "brand": { "name": "Brew Bay Cafe", "website": "brewbay.in", "whatsapp": "+91 98765 43210", "handle": "@brewbaycafe" },
+  "topBar": { "text": "brewbay.in", "badge": "Weekend only" },
+  "scenes": [
+    { "type": "hook-slam", "kicker": "Coffee lovers", "text": "Ek coffee ke price mein *DO*?", "icon": "coffee", "say": "Ek coffee ke price mein *do* coffee?" },
+    { "type": "problem-callout", "title": "Weekend pe cafe *mehenga* lagta hai?", "myth": "Good coffee = heavy bill", "truth": "Brew Bay pe *Buy 1 Get 1*", "say": "Weekend pe cafe mehenga lagta hai? Ab nahi." },
+    { "type": "feature-cards", "title": "Combo mein kya milega?", "layout": "bento", "items": [
+      { "icon": "coffee", "title": "2 Cold Coffees", "text": "Hazelnut ya classic" },
+      { "icon": "utensils", "title": "Garlic Bread", "text": "Fresh & cheesy" },
+      { "icon": "music", "title": "Live Music", "text": "Sat & Sun 7 PM" }
+    ], "say": "Do cold coffee, garlic bread aur *live music*." },
+    { "type": "offer-price-reveal", "label": "Weekend combo", "oldPrice": "₹598", "newPrice": "₹299", "badge": "50% OFF", "note": "Sirf is *weekend*", "urgency": "Sat–Sun only", "say": "Pura combo sirf *299* mein." },
+    { "type": "steps-timeline", "title": "Kaise claim karein?", "steps": [
+      { "title": "Reel save karo", "text": "Counter pe dikhana hai" },
+      { "title": "Friend ko tag karo" },
+      { "title": "Cafe aao & enjoy" }
+    ], "say": "Save karo, friend ko tag karo, aur aa jao." },
+    { "type": "cta-outro", "headline": "Table abhi *book* karo", "cta": "DM \"COMBO\"", "keyword": "COMBO", "say": "DM karo *COMBO*, table book." }
+  ]
+}
