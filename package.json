@@ -1,14 +1,22 @@
 {
-  "name": "aj-christmas-reel",
+  "name": "aj-reel-studio",
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "setup": "npm ci && npx remotion browser ensure && node scripts/check-env.mjs",
+    "check": "node scripts/check-env.mjs",
+    "validate": "node scripts/reel.mjs validate",
+    "stills": "node scripts/reel.mjs stills",
+    "preview": "node scripts/reel.mjs preview",
+    "render:hd": "node scripts/reel.mjs hd",
+    "render:4k": "node scripts/reel.mjs 4k",
     "studio": "remotion studio",
     "typecheck": "tsc --noEmit",
     "align": "python3 scripts/align.py",
     "previews": "node scripts/previews.mjs",
-    "render:4k": "remotion render src/index.ts AJReel output/AJ_Christmas_Offer_4K_Reels.mp4 --scale=2 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --enable-multiprocess-on-linux",
-    "render:1080": "remotion render src/index.ts AJReel output/AJ_Christmas_Offer_1080p_Reels.mp4 --scale=1 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --enable-multiprocess-on-linux"
+    "render:1080": "remotion render src/index.ts AJReel output/AJ_Christmas_Offer_1080p_Reels.mp4 --scale=1 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --enable-multiprocess-on-linux",
+    "render:christmas:4k": "remotion render src/index.ts AJReel output/AJ_Christmas_Offer_4K_Reels.mp4 --scale=2 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --enable-multiprocess-on-linux",
+    "render:christmas:1080": "remotion render src/index.ts AJReel output/AJ_Christmas_Offer_1080p_Reels.mp4 --scale=1 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --enable-multiprocess-on-linux"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.290",

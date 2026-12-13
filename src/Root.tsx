@@ -15,6 +15,9 @@ import { Scene5Dashboard } from "./scenes/Scene5Dashboard";
 import { Scene6Slots } from "./scenes/Scene6Slots";
 import { Scene7Cta } from "./scenes/Scene7Cta";
 import "./lib/theme";
+import { Reel, reelMetadata } from "./studio/Reel";
+import type { ReelConfig } from "./studio/types";
+import sample from "../videos/cafe-offer.json";
 
 const SCENES = [Scene1Hook, Scene2Problem, Scene3Brand, Scene4Offer, Scene5Dashboard, Scene6Slots, Scene7Cta];
 
@@ -42,5 +45,10 @@ export const AJReel: React.FC = () => (
 );
 
 export const RemotionRoot: React.FC = () => (
-  <Composition id="AJReel" component={AJReel} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
+  <>
+    {/* Original Christmas offer reel (unchanged) */}
+    <Composition id="AJReel" component={AJReel} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
+    {/* Config-driven reel studio: render any videos/<slug>.json with --props */}
+    <Composition id="Reel" component={Reel} defaultProps={{ config: sample as unknown as ReelConfig }} calculateMetadata={reelMetadata} durationInFrames={300} fps={30} width={1080} height={1920} />
+  </>
 );
