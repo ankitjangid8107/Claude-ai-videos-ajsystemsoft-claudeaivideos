@@ -1,4 +1,4 @@
-import type { ThemeId, TransitionId } from "./types";
+import type { CustomStyle, ThemeId, TransitionId } from "./types";
 
 export type Theme = {
   id: ThemeId;
@@ -131,4 +131,77 @@ export const resolveTheme = (id: string | undefined, slug: string): Theme => {
   let h = 0;
   for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return THEMES[THEME_IDS[h % THEME_IDS.length]];
+};
+
+// ---------- custom style: the user's own colors / font feel / mood on top of a base theme ----------
+const lum = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+
+const FONTS: Record<NonNullable<CustomStyle["font"]>, { family: string; weight: number; tracking: string }> = {
+  bold: { family: JAKARTA, weight: 800, tracking: "-0.035em" },
+  clean: { family: INTER, weight: 700, tracking: "-0.03em" },
+  tech: { family: MONO, weight: 800, tracking: "-0.02em" },
+  classic: { family: `Georgia, "Times New Roman", "DejaVu Serif", serif`, weight: 700, tracking: "-0.01em" },
+};
+
+export const applyStyle = (base: Theme, st?: CustomStyle): Theme => {
+  if (!st) return base;
+  const t: Theme = { ...base, card: { ...base.card }, head: { ...base.head }, caption: { ...base.caption } };
+  if (st.background) {
+    const b = Array.isArray(st.background) ? st.background : [st.background];
+    t.bg = b.length === 1 ? b[0] : `linear-gradient(170deg,${b.map((c, i) => `${c} ${Math.round((i / (b.length - 1)) * 100)}%`).join(",")})`;
+    const avg = b.reduce((a, c) => a + lum(c), 0) / b.length;
+    t.dark = avg < 0.3;
+    if (!st.text) t.text = t.dark ? "#F8FAFC" : "#0F172A";
+    if (!st.subtext) t.sub = t.dark ? "rgba(248,250,252,0.72)" : "rgba(15,23,42,0.68)";
+    if (!st.cards) t.card = t.dark
+      ? { bg: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.14)", shadow: "0 20px 60px rgba(0,0,0,0.45)", radius: base.card.radius, blur: true }
+      : { bg: "rgba(255,255,255,0.82)", border: "1px solid rgba(15,23,42,0.08)", shadow: SOFT, radius: base.card.radius, blur: true };
+    t.gridColor = t.dark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.06)";
+  }
+  if (st.text) t.text = st.text;
+  if (st.subtext) t.sub = st.subtext;
+  if (st.accent) {
+    t.accent = st.accent;
+    t.power = st.highlight ?? st.accent;
+    t.caption.active = st.highlight ?? st.accent;
+    t.orbs = [st.accent, st.accent2 ?? st.accent, st.highlight ?? st.accent];
+    t.button = `linear-gradient(135deg,${st.accent} 0%,${st.accent2 ?? st.accent} 100%)`;
+    t.buttonText = lum(st.accent) > 0.45 ? "#0A0A0A" : "#FFFFFF";
+  }
+  if (st.accent2) t.accent2 = st.accent2;
+  if (st.highlight) { t.power = st.highlight; t.caption.active = st.highlight; }
+  if (st.font) Object.assign(t.head, FONTS[st.font]);
+  if (st.uppercase !== undefined) t.head.upper = st.uppercase;
+  if (st.cards) {
+    const a = t.accent;
+    const r = st.corners === "sharp" ? 12 : st.corners === "round" ? 48 : base.card.radius;
+    t.card = {
+      glass: { bg: t.dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.55)", border: `1px solid ${t.dark ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.85)"}`, shadow: t.dark ? DARK : `0 8px 32px ${rgba(a, 0.14)}`, radius: r, blur: true },
+      solid: { bg: t.dark ? "#16181F" : "#FFFFFF", border: `1px solid ${t.dark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.06)"}`, shadow: t.dark ? DARK : SOFT, radius: r, blur: false },
+      outline: { bg: "transparent", border: `2px solid ${rgba(a, 0.6)}`, shadow: "none", radius: r, blur: false },
+      brutal: { bg: t.dark ? "#141414" : "#FFFFFF", border: `3px solid ${a}`, shadow: `10px 10px 0 ${a}`, radius: Math.min(r, 20), blur: false },
+    }[st.cards];
+  } else if (st.corners) t.card.radius = st.corners === "sharp" ? 12 : st.corners === "round" ? 48 : t.card.radius;
+  if (st.glow !== undefined) t.glow = st.glow;
+  if (st.pattern) t.grid = st.pattern;
+  if (st.captions) {
+    t.caption.style = st.captions;
+    t.caption.bg = st.captions === "bare" ? "transparent" : t.dark ? "rgba(0,0,0,0.72)" : st.captions === "box" ? t.text : "rgba(255,255,255,0.9)";
+    t.caption.text = st.captions === "bare" ? t.text : t.dark || st.captions === "box" ? "#FFFFFF" : t.text;
+  } else if (st.background || st.text) {
+    if (t.caption.style === "bare") t.caption.text = t.text;
+  }
+  if (st.transition) t.transition = st.transition;
+  return t;
 };

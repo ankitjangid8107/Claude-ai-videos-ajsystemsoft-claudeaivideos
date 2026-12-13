@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, type CalculateMetadataFunction } from "remotion";
 import type { ReelConfig, SceneConfig } from "./types";
-import { resolveTheme } from "./themes";
+import { applyStyle, resolveTheme } from "./themes";
 import { buildTimeline, W, H } from "./timing";
 import { ReelCtx, SceneClock, ThemeCtx } from "./ctx";
 import { StudioBackground } from "./components/Background";
@@ -33,7 +33,7 @@ const SceneView: React.FC<{ s: SceneConfig }> = ({ s }) => {
 export type ReelProps = { config: ReelConfig };
 
 export const Reel: React.FC<ReelProps> = ({ config: cfg }) => {
-  const theme = resolveTheme(cfg.theme, cfg.slug);
+  const theme = applyStyle(resolveTheme(cfg.theme, cfg.slug), cfg.style);
   const tl = useMemo(() => buildTimeline(cfg), [cfg]);
   const ov = tl.overlap;
   const a = cfg.audio ?? {};

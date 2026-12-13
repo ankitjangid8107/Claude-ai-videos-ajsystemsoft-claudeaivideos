@@ -73,11 +73,30 @@ export type CtaOutro = Base & {
 export type SceneConfig = HookSlam | ProblemCallout | FeatureCards | MockupShowcase | OfferPriceReveal | StepsTimeline | CtaOutro;
 export type SceneType = SceneConfig["type"];
 
+/** The user's own look, layered on top of `theme`. All hex colors are #RRGGBB. Every field optional. */
+export type CustomStyle = {
+  background?: string | string[]; // 1 color = flat, 2-3 = gradient. Dark/light mode is derived from it.
+  text?: string;
+  subtext?: string;
+  accent?: string; // buttons, icons, glow, progress bar
+  accent2?: string; // second gradient color
+  highlight?: string; // *power* words + active caption word
+  font?: "bold" | "clean" | "tech" | "classic";
+  uppercase?: boolean;
+  cards?: "glass" | "solid" | "outline" | "brutal";
+  corners?: "sharp" | "soft" | "round";
+  glow?: boolean;
+  pattern?: "dots" | "lines" | "none";
+  captions?: "pill" | "box" | "bare";
+  transition?: TransitionId;
+};
+
 export type ReelConfig = {
   $schema?: string;
   slug: string;
   title?: string;
   theme?: ThemeId | "auto";
+  style?: CustomStyle;
   fps?: 30 | 60;
   language?: "hinglish" | "english" | "hindi";
   brand?: { name: string; website?: string; whatsapp?: string; handle?: string; logo?: string };

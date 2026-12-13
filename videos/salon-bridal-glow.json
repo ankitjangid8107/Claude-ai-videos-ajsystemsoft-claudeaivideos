@@ -1,0 +1,32 @@
+{
+  "$schema": "../.claude/skills/viral-reel-creator/references/schema.json",
+  "slug": "salon-bridal-glow",
+  "title": "Bridal makeup offer — custom black + rose gold style",
+  "theme": "luxury-white-gold",
+  "style": {
+    "background": ["#140B10", "#24121C", "#0A0608"],
+    "accent": "#E8A598",
+    "accent2": "#B76E79",
+    "highlight": "#F5C6B8",
+    "font": "classic",
+    "cards": "glass",
+    "corners": "round",
+    "glow": true,
+    "pattern": "dots",
+    "captions": "pill"
+  },
+  "language": "hinglish",
+  "brand": { "name": "Glow Studio", "website": "glowstudio.in", "whatsapp": "+91 90000 00000" },
+  "topBar": { "text": "glowstudio.in", "badge": "BRIDAL 2027" },
+  "scenes": [
+    { "type": "hook-slam", "kicker": "Brides, suno", "text": "Shaadi ki photos mein *dull* skin?", "icon": "sparkles", "say": "Shaadi ki photos mein *dull* skin? Ab nahi." },
+    { "type": "problem-callout", "title": "Heavy makeup ≠ *glow*", "myth": "Zyada layers = zyada sundar", "truth": "HD airbrush = natural *glow* 12 ghante", "say": "Zyada layers nahi, *HD airbrush* chahiye." },
+    { "type": "feature-cards", "title": "Package mein *sab*", "layout": "list", "items": [
+      { "icon": "sparkles", "title": "HD Airbrush", "text": "Sweat-proof, 12 hrs" },
+      { "icon": "scissors", "title": "Hair Styling", "text": "Bun, curls, braids" },
+      { "icon": "camera", "title": "Pre-bridal Trial", "text": "Free look test" }
+    ], "say": "Airbrush, hair aur *free trial* — sab ek package mein." },
+    { "type": "offer-price-reveal", "label": "Bridal Package", "oldPrice": "₹24,999", "newPrice": "₹14,999", "badge": "40% OFF", "urgency": "Sirf 10 bookings", "say": "Sirf *₹14,999* — pehli 10 brides ke liye." },
+    { "type": "cta-outro", "headline": "Apni date *lock* karo", "cta": "WhatsApp \"BRIDE\"", "keyword": "BRIDE", "whatsapp": "+91 90000 00000", "say": "Abhi WhatsApp karo *BRIDE*." }
+  ]
+}

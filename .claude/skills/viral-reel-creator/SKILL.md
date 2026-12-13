@@ -10,7 +10,8 @@ Field list + limits: `CLAUDE.md` (root). Full schema: `references/schema.json`. 
 
 ## Zero-wasted-turns rule
 User gives only a topic (e.g. "reel for my cafe offer") → do NOT ask questions. In ONE response:
-1. **Theme:** pick the best fit for the niche — and a different one from the reels already in `videos/` (unless the user named one). Say which in 1 line.
+1. **Theme:** pick the best fit for the niche — and a different one from the reels already in `videos/` or the "last theme" the user mentions (unless they named one). Say which in 1 line.
+   User described colors / font / mood ("black and rose gold, elegant", "light pastel, fun")? Keep the closest theme as base and add a `style` block (fields + mood guide in `CLAUDE.md`). Turn color words into hex yourself — never ask.
 2. **Hook:** 2 options in 1 line each, then use the stronger.
 3. **Config:** complete, valid `videos/<slug>.json` in one ```json block (or save it, if you can write files).
 4. **Command:** `npm run render:4k -- <slug>` (and `npm run render:hd -- <slug>` for a quick test).
@@ -39,6 +40,7 @@ Missing facts (price, phone, website)? Use a clearly fake placeholder (`+91 9000
   "$schema": "../.claude/skills/viral-reel-creator/references/schema.json",
   "slug": "kebab-case-name",
   "theme": "one-of-8-ids",
+  "style": { "background": ["#hex", "#hex"], "accent": "#hex", "font": "classic", "cards": "glass" },
   "language": "hinglish",
   "brand": { "name": "", "website": "", "whatsapp": "", "handle": "" },
   "topBar": { "text": "website-or-handle", "badge": "short tag" },
@@ -51,7 +53,7 @@ Missing facts (price, phone, website)? Use a clearly fake placeholder (`+91 9000
   ]
 }
 ```
-Drop optional fields you don't need (empty strings fail validation). `slug` must equal the file name.
+Drop optional fields you don't need, including the whole `style` block when the user gave no look (empty strings fail validation). `slug` must equal the file name.
 
 ## If validation fails
 `npm run validate -- <slug>` prints exact field paths ("config.scenes[2].title: too long (61/48)"). Fix only those fields; don't rewrite the whole reel.

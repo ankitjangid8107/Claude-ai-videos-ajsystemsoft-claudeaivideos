@@ -25,6 +25,13 @@ The animation code is finished and reusable. Your job is only to write the confi
 | `emerald-fintech` | dark green glow | finance, health, education, trust |
 | `auto` | stable pick from the slug | when you truly don't care |
 
+## Custom style (`"style"`) — when the user describes their own look
+Pick the closest theme as base, then add `style` to override it. All optional; hex = `#RRGGBB`.
+`background` 1 hex (flat) or 2–3 (gradient; dark/light text auto) · `text` · `subtext` · `accent` (buttons/icons/glow) · `accent2` · `highlight` (*power* words) ·
+`font` bold|clean|tech|classic(serif, elegant) · `uppercase` · `cards` glass|solid|outline|brutal · `corners` sharp|soft|round · `glow` · `pattern` dots|lines|none · `captions` pill|box|bare · `transition`.
+Mood → values: luxury = dark bg + gold/rose accent + classic + glass · playful = light pastel + round + pill · techy = dark + neon + tech + lines · minimal = white + one accent + clean + solid · bold = black/yellow + brutal + uppercase.
+Example: `"style": { "background": ["#140B10","#24121C"], "accent": "#E8A598", "font": "classic", "cards": "glass", "glow": true }` (see `videos/salon-bridal-glow.json`).
+
 ## Scene types (combine in any order, 4–8 scenes, ~15–35 s total)
 | type | required | optional |
 |---|---|---|
@@ -41,7 +48,7 @@ Wrap power words in `*stars*` in any text or `say` → highlighted color + capti
 Icons: sparkles zap rocket star heart shield clock gift tag percent check x trending-up users phone globe smartphone laptop coffee shopping-bag truck wallet chart message camera map-pin calendar graduation-cap dumbbell home car utensils scissors stethoscope code bot flame crown lock bell target lightbulb award music
 
 ## Top-level fields
-`slug` (= file name, kebab-case) · `theme` · `fps` 30|60 · `language` · `brand {name, website, whatsapp, handle, logo}` ·
+`slug` (= file name, kebab-case) · `theme` · `style` · `fps` 30|60 · `language` · `brand {name, website, whatsapp, handle, logo}` ·
 `topBar {text, badge}` or `false` · `captions` · `progressBar` · `transition` · `audio {bgm, voiceover, sfx, *Volume}` (paths inside `public/`; all optional — renders silent without them).
 
 ## Commands (`<slug>` optional → newest file in videos/)
