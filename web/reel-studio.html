@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel Studio</title>
+<meta name="claude:search" content="Reel Studio: paste the JSON your Claude wrote and render a 9:16 Instagram reel MP4 on your phone, with optional voice.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#0f172a;--mut:#5b6475;--line:#e3e7ef;--acc:#4f46e5;--acc2:#06b6d4;--ok:#059669;--bad:#dc2626;--in:#f1f3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--card:#141824;--ink:#eef1f7;--mut:#9aa3b5;--line:#252b3b;--acc:#818cf8;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--in:#1b2030}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:16px 14px 80px}
+h1{font:800 26px "Plus Jakarta Sans",Inter,sans-serif;margin:6px 0 2px;letter-spacing:-.02em}
+h1 b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card h2{font:800 16px "Plus Jakarta Sans",Inter,sans-serif;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--acc);color:#fff;font-size:13px}
+label{display:block;font-weight:600;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:110px;font:12px/1.4 "JetBrains Mono",monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button{font:700 15px Inter,sans-serif;border:0;border-radius:12px;padding:12px 14px;background:var(--in);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+button.p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0}
+button:disabled{opacity:.45}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px;white-space:pre-wrap}.ok{color:var(--ok);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700}.chip.on{background:var(--acc);color:#fff;border-color:transparent}
+.stage{display:flex;justify-content:center;margin-top:10px}
+canvas#pv{width:min(70vw,300px);aspect-ratio:9/16;border-radius:16px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+input[type=range]{padding:0;background:none;border:0}
+.bar{height:10px;border-radius:6px;background:var(--in);overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.out{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.out video{width:100%;max-height:60vh;border-radius:14px;background:#000}
+details summary{cursor:pointer;font-weight:700}
+.tag{font-size:12px;color:var(--mut)}
+.warn{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Reel <b>Studio</b></h1>
+  <p class="sub">Claude se JSON lo, yahan paste karo, aur reel ka MP4 seedha apne phone par banao. Kuch upload nahi hota, sab aapke browser mein banta hai.</p>
+
+  <section class="card">
+    <h2><span class="n">1</span>Claude se JSON lo</h2>
+    <p class="hint" style="margin-top:0">Apne Claude ko bas GitHub link aur topic do. Ya neeche wala chhota prompt copy karke bhejo (kam credits lagte hain).</p>
+    <label for="topic">Topic</label><input id="topic" placeholder="e.g. Mera cafe, 30% off weekend offer">
+    <label for="look">Look (optional)</label><input id="look" placeholder="e.g. dark black + gold, premium, bold font">
+    <div class="row">
+      <div><label for="count">Kitne reels</label><select id="count"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+      <div><label for="last">Pichhli theme</label><select id="last"><option value="">—</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="p" id="copyPrompt">Copy prompt</button></div>
+    <p class="hint" id="copyMsg"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>JSON paste karo</h2>
+    <textarea id="json" placeholder='Claude ka poora jawab yahan paste karo ({"slug":...} ya [ {...}, {...} ])'></textarea>
+    <div class="row" style="margin-top:8px"><button class="p" id="load">Load</button><button id="pasteBtn">Paste</button></div>
+    <div class="err" id="jsonErr"></div>
+    <div class="chips" id="chips"></div>
+    <div id="pvWrap" hidden>
+      <div class="stage"><canvas id="pv" width="540" height="960"></canvas></div>
+      <div class="row" style="margin-top:8px"><button id="play">Play</button><button id="shuffle">New look</button></div>
+      <input type="range" id="scrub" min="0" max="100" value="0">
+      <p class="hint" id="meta"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Voice / music <span class="tag">(optional)</span></h2>
+    <label for="voiceFile">Is reel ki voice (MP3/M4A/WAV)</label><input type="file" id="voiceFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg">
+    <label for="musicFile">Background music (sab reels ke liye)</label><input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg">
+    <label class="row" style="color:var(--ink);font-weight:600"><input type="checkbox" id="whoosh" checked style="width:auto;flex:0"> Halki whoosh sound har scene change par</label>
+    <div class="row" style="margin-top:8px"><button id="copyScript">Copy voice script</button></div>
+    <p class="hint">Script ko ElevenLabs app/website mein paste karke MP3 banao, phir upar upload karo.</p>
+    <details id="elBox" style="margin-top:12px">
+      <summary>Apni ElevenLabs key se auto voice</summary>
+      <div class="warn">Key sirf is page mein daalo. Claude chat mein key kabhi paste mat karo. Key save nahi hoti, page band karte hi hat jaati hai. Har voice aapke ElevenLabs credits se banti hai.</div>
+      <label for="elKey">ElevenLabs API key</label><input id="elKey" type="password" autocomplete="off" placeholder="sk_...">
+      <div class="row">
+        <div><label for="elVoice">Voice</label><select id="elVoice"><option value="male">Male (natural)</option><option value="female">Female (natural)</option><option value="custom">Meri voice ID</option></select></div>
+        <div><label for="elId">Voice ID</label><input id="elId" placeholder="optional"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="elGo">Sab reels ki voice banao</button></div>
+      <p class="hint" id="elMsg"></p>
+    </details>
+    <p class="hint" id="elBlocked" hidden>Claude ke andar khule page se ElevenLabs call nahi ho sakta. Voice ke liye script copy karo aur MP3 upload karo, ya yeh page GitHub link se kholo.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Video banao</h2>
+    <div class="row"><div><label for="q">Quality</label><select id="q"><option value="1">Full HD 1080×1920</option><option value="2" id="q4k">4K 2160×3840</option></select></div></div>
+    <div class="row" style="margin-top:10px"><button class="p" id="render" disabled>Render MP4</button><button id="stop" hidden>Stop</button></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="hint" id="rmsg">Render ke time screen on rakho aur yeh tab khula rakho.</p>
+    <div id="outs"></div>
+  </section>
+  <p class="hint" style="text-align:center">Made for phones. Video kahin upload nahi hota.</p>
+</main>
+<script>/* mp4-muxer 5.1.3 (MIT, Vanilagy) */
+"use strict";
+var Mp4Muxer = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+  var __accessCheck = (obj, member, msg) => {
+    if (!member.has(obj))
+      throw TypeError("Cannot " + msg);
+  };
+  var __privateGet = (obj, member, getter) => {
+    __accessCheck(obj, member, "read from private field");
+    return getter ? getter.call(obj) : member.get(obj);
+  };
+  var __privateAdd = (obj, member, value) => {
+    if (member.has(obj))
+      throw TypeError("Cannot add the same private member more than once");
+    member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
+  };
+  var __privateSet = (obj, member, value, setter) => {
+    __accessCheck(obj, member, "write to private field");
+    setter ? setter.call(obj, value) : member.set(obj, value);
+    return value;
+  };
+  var __privateWrapper = (obj, member, setter, getter) => ({
+    set _(value) {
+      __privateSet(obj, member, value, setter);
+    },
+    get _() {
+      return __privateGet(obj, member, getter);
+    }
+  });
+  var __privateMethod = (obj, member, method) => {
+    __accessCheck(obj, member, "access private method");
+    return method;
+  };
+
+  // src/index.ts
+  var src_exports = {};
+  __export(src_exports, {
+    ArrayBufferTarget: () => ArrayBufferTarget,
+    FileSystemWritableFileStreamTarget: () => FileSystemWritableFileStreamTarget,
+    Muxer: () => Muxer,
+    StreamTarget: () => StreamTarget
+  });
+
+  // src/misc.ts
+  var bytes = new Uint8Array(8);
+  var view = new DataView(bytes.buffer);
+  var u8 = (value) => {
+    return [(value % 256 + 256) % 256];
+  };
+  var u16 = (value) => {
+    view.setUint16(0, value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var i16 = (value) => {
+    view.setInt16(0, value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var u24 = (value) => {
+    view.setUint32(0, value, false);
+    return [bytes[1], bytes[2], bytes[3]];
+  };
+  var u32 = (value) => {
+    view.setUint32(0, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var i32 = (value) => {
+    view.setInt32(0, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var u64 = (value) => {
+    view.setUint32(0, Math.floor(value / 2 ** 32), false);
+    view.setUint32(4, value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7]];
+  };
+  var fixed_8_8 = (value) => {
+    view.setInt16(0, 2 ** 8 * value, false);
+    return [bytes[0], bytes[1]];
+  };
+  var fixed_16_16 = (value) => {
+    view.setInt32(0, 2 ** 16 * value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var fixed_2_30 = (value) => {
+    view.setInt32(0, 2 ** 30 * value, false);
+    return [bytes[0], bytes[1], bytes[2], bytes[3]];
+  };
+  var ascii = (text, nullTerminated = false) => {
+    let bytes2 = Array(text.length).fill(null).map((_, i) => text.charCodeAt(i));
+    if (nullTerminated)
+      bytes2.push(0);
+    return bytes2;
+  };
+  var last = (arr) => {
+    return arr && arr[arr.length - 1];
+  };
+  var lastPresentedSample = (samples) => {
+    let result = void 0;
+    for (let sample of samples) {
+      if (!result || sample.presentationTimestamp > result.presentationTimestamp) {
+        result = sample;
+      }
+    }
+    return result;
+  };
+  var intoTimescale = (timeInSeconds, timescale, round = true) => {
+    let value = timeInSeconds * timescale;
+    return round ? Math.round(value) : value;
+  };
+  var rotationMatrix = (rotationInDegrees) => {
+    let theta = rotationInDegrees * (Math.PI / 180);
+    let cosTheta = Math.cos(theta);
+    let sinTheta = Math.sin(theta);
+    return [
+      cosTheta,
+      sinTheta,
+      0,
+      -sinTheta,
+      cosTheta,
+      0,
+      0,
+      0,
+      1
+    ];
+  };
+  var IDENTITY_MATRIX = rotationMatrix(0);
+  var matrixToBytes = (matrix) => {
+    return [
+      fixed_16_16(matrix[0]),
+      fixed_16_16(matrix[1]),
+      fixed_2_30(matrix[2]),
+      fixed_16_16(matrix[3]),
+      fixed_16_16(matrix[4]),
+      fixed_2_30(matrix[5]),
+      fixed_16_16(matrix[6]),
+      fixed_16_16(matrix[7]),
+      fixed_2_30(matrix[8])
+    ];
+  };
+  var deepClone = (x) => {
+    if (!x)
+      return x;
+    if (typeof x !== "object")
+      return x;
+    if (Array.isArray(x))
+      return x.map(deepClone);
+    return Object.fromEntries(Object.entries(x).map(([key, value]) => [key, deepClone(value)]));
+  };
+  var isU32 = (value) => {
+    return value >= 0 && value < 2 ** 32;
+  };
+
+  // src/box.ts
+  var box = (type, contents, children) => ({
+    type,
+    contents: contents && new Uint8Array(contents.flat(10)),
+    children
+  });
+  var fullBox = (type, version, flags, contents, children) => box(
+    type,
+    [u8(version), u24(flags), contents ?? []],
+    children
+  );
+  var ftyp = (details) => {
+    let minorVersion = 512;
+    if (details.fragmented)
+      return box("ftyp", [
+        ascii("iso5"),
+        // Major brand
+        u32(minorVersion),
+        // Minor version
+        // Compatible brands
+        ascii("iso5"),
+        ascii("iso6"),
+        ascii("mp41")
+      ]);
+    return box("ftyp", [
+      ascii("isom"),
+      // Major brand
+      u32(minorVersion),
+      // Minor version
+      // Compatible brands
+      ascii("isom"),
+      details.holdsAvc ? ascii("avc1") : [],
+      ascii("mp41")
+    ]);
+  };
+  var mdat = (reserveLargeSize) => ({ type: "mdat", largeSize: reserveLargeSize });
+  var free = (size) => ({ type: "free", size });
+  var moov = (tracks, creationTime, fragmented = false) => box("moov", null, [
+    mvhd(creationTime, tracks),
+    ...tracks.map((x) => trak(x, creationTime)),
+    fragmented ? mvex(tracks) : null
+  ]);
+  var mvhd = (creationTime, tracks) => {
+    let duration = intoTimescale(Math.max(
+      0,
+      ...tracks.filter((x) => x.samples.length > 0).map((x) => {
+        const lastSample = lastPresentedSample(x.samples);
+        return lastSample.presentationTimestamp + lastSample.duration;
+      })
+    ), GLOBAL_TIMESCALE);
+    let nextTrackId = Math.max(...tracks.map((x) => x.id)) + 1;
+    let needsU64 = !isU32(creationTime) || !isU32(duration);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    return fullBox("mvhd", +needsU64, 0, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(GLOBAL_TIMESCALE),
+      // Timescale
+      u32OrU64(duration),
+      // Duration
+      fixed_16_16(1),
+      // Preferred rate
+      fixed_8_8(1),
+      // Preferred volume
+      Array(10).fill(0),
+      // Reserved
+      matrixToBytes(IDENTITY_MATRIX),
+      // Matrix
+      Array(24).fill(0),
+      // Pre-defined
+      u32(nextTrackId)
+      // Next track ID
+    ]);
+  };
+  var trak = (track, creationTime) => box("trak", null, [
+    tkhd(track, creationTime),
+    mdia(track, creationTime)
+  ]);
+  var tkhd = (track, creationTime) => {
+    let lastSample = lastPresentedSample(track.samples);
+    let durationInGlobalTimescale = intoTimescale(
+      lastSample ? lastSample.presentationTimestamp + lastSample.duration : 0,
+      GLOBAL_TIMESCALE
+    );
+    let needsU64 = !isU32(creationTime) || !isU32(durationInGlobalTimescale);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    let matrix;
+    if (track.info.type === "video") {
+      matrix = typeof track.info.rotation === "number" ? rotationMatrix(track.info.rotation) : track.info.rotation;
+    } else {
+      matrix = IDENTITY_MATRIX;
+    }
+    return fullBox("tkhd", +needsU64, 3, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(track.id),
+      // Track ID
+      u32(0),
+      // Reserved
+      u32OrU64(durationInGlobalTimescale),
+      // Duration
+      Array(8).fill(0),
+      // Reserved
+      u16(0),
+      // Layer
+      u16(0),
+      // Alternate group
+      fixed_8_8(track.info.type === "audio" ? 1 : 0),
+      // Volume
+      u16(0),
+      // Reserved
+      matrixToBytes(matrix),
+      // Matrix
+      fixed_16_16(track.info.type === "video" ? track.info.width : 0),
+      // Track width
+      fixed_16_16(track.info.type === "video" ? track.info.height : 0)
+      // Track height
+    ]);
+  };
+  var mdia = (track, creationTime) => box("mdia", null, [
+    mdhd(track, creationTime),
+    hdlr(track.info.type === "video" ? "vide" : "soun"),
+    minf(track)
+  ]);
+  var mdhd = (track, creationTime) => {
+    let lastSample = lastPresentedSample(track.samples);
+    let localDuration = intoTimescale(
+      lastSample ? lastSample.presentationTimestamp + lastSample.duration : 0,
+      track.timescale
+    );
+    let needsU64 = !isU32(creationTime) || !isU32(localDuration);
+    let u32OrU64 = needsU64 ? u64 : u32;
+    return fullBox("mdhd", +needsU64, 0, [
+      u32OrU64(creationTime),
+      // Creation time
+      u32OrU64(creationTime),
+      // Modification time
+      u32(track.timescale),
+      // Timescale
+      u32OrU64(localDuration),
+      // Duration
+      u16(21956),
+      // Language ("und", undetermined)
+      u16(0)
+      // Quality
+    ]);
+  };
+  var hdlr = (componentSubtype) => fullBox("hdlr", 0, 0, [
+    ascii("mhlr"),
+    // Component type
+    ascii(componentSubtype),
+    // Component subtype
+    u32(0),
+    // Component manufacturer
+    u32(0),
+    // Component flags
+    u32(0),
+    // Component flags mask
+    ascii("mp4-muxer-hdlr", true)
+    // Component name
+  ]);
+  var minf = (track) => box("minf", null, [
+    track.info.type === "video" ? vmhd() : smhd(),
+    dinf(),
+    stbl(track)
+  ]);
+  var vmhd = () => fullBox("vmhd", 0, 1, [
+    u16(0),
+    // Graphics mode
+    u16(0),
+    // Opcolor R
+    u16(0),
+    // Opcolor G
+    u16(0)
+    // Opcolor B
+  ]);
+  var smhd = () => fullBox("smhd", 0, 0, [
+    u16(0),
+    // Balance
+    u16(0)
+    // Reserved
+  ]);
+  var dinf = () => box("dinf", null, [
+    dref()
+  ]);
+  var dref = () => fullBox("dref", 0, 0, [
+    u32(1)
+    // Entry count
+  ], [
+    url()
+  ]);
+  var url = () => fullBox("url ", 0, 1);
+  var stbl = (track) => {
+    const needsCtts = track.compositionTimeOffsetTable.length > 1 || track.compositionTimeOffsetTable.some((x) => x.sampleCompositionTimeOffset !== 0);
+    return box("stbl", null, [
+      stsd(track),
+      stts(track),
+      stss(track),
+      stsc(track),
+      stsz(track),
+      stco(track),
+      needsCtts ? ctts(track) : null
+    ]);
+  };
+  var stsd = (track) => fullBox("stsd", 0, 0, [
+    u32(1)
+    // Entry count
+  ], [
+    track.info.type === "video" ? videoSampleDescription(
+      VIDEO_CODEC_TO_BOX_NAME[track.info.codec],
+      track
+    ) : soundSampleDescription(
+      AUDIO_CODEC_TO_BOX_NAME[track.info.codec],
+      track
+    )
+  ]);
+  var videoSampleDescription = (compressionType, track) => box(compressionType, [
+    Array(6).fill(0),
+    // Reserved
+    u16(1),
+    // Data reference index
+    u16(0),
+    // Pre-defined
+    u16(0),
+    // Reserved
+    Array(12).fill(0),
+    // Pre-defined
+    u16(track.info.width),
+    // Width
+    u16(track.info.height),
+    // Height
+    u32(4718592),
+    // Horizontal resolution
+    u32(4718592),
+    // Vertical resolution
+    u32(0),
+    // Reserved
+    u16(1),
+    // Frame count
+    Array(32).fill(0),
+    // Compressor name
+    u16(24),
+    // Depth
+    i16(65535)
+    // Pre-defined
+  ], [
+    VIDEO_CODEC_TO_CONFIGURATION_BOX[track.info.codec](track)
+  ]);
+  var avcC = (track) => track.info.decoderConfig && box("avcC", [
+    // For AVC, description is an AVCDecoderConfigurationRecord, so nothing else to do here
+    ...new Uint8Array(track.info.decoderConfig.description)
+  ]);
+  var hvcC = (track) => track.info.decoderConfig && box("hvcC", [
+    // For HEVC, description is a HEVCDecoderConfigurationRecord, so nothing else to do here
+    ...new Uint8Array(track.info.decoderConfig.description)
+  ]);
+  var vpcC = (track) => {
+    if (!track.info.decoderConfig) {
+      return null;
+    }
+    let decoderConfig = track.info.decoderConfig;
+    if (!decoderConfig.colorSpace) {
+      throw new Error(`'colorSpace' is required in the decoder config for VP9.`);
+    }
+    let parts = decoderConfig.codec.split(".");
+    let profile = Number(parts[1]);
+    let level = Number(parts[2]);
+    let bitDepth = Number(parts[3]);
+    let chromaSubsampling = 0;
+    let thirdByte = (bitDepth << 4) + (chromaSubsampling << 1) + Number(decoderConfig.colorSpace.fullRange);
+    let colourPrimaries = 2;
+    let transferCharacteristics = 2;
+    let matrixCoefficients = 2;
+    return fullBox("vpcC", 1, 0, [
+      u8(profile),
+      // Profile
+      u8(level),
+      // Level
+      u8(thirdByte),
+      // Bit depth, chroma subsampling, full range
+      u8(colourPrimaries),
+      // Colour primaries
+      u8(transferCharacteristics),
+      // Transfer characteristics
+      u8(matrixCoefficients),
+      // Matrix coefficients
+      u16(0)
+      // Codec initialization data size
+    ]);
+  };
+  var av1C = () => {
+    let marker = 1;
+    let version = 1;
+    let firstByte = (marker << 7) + version;
+    return box("av1C", [
+      firstByte,
+      0,
+      0,
+      0
+    ]);
+  };
+  var soundSampleDescription = (compressionType, track) => box(compressionType, [
+    Array(6).fill(0),
+    // Reserved
+    u16(1),
+    // Data reference index
+    u16(0),
+    // Version
+    u16(0),
+    // Revision level
+    u32(0),
+    // Vendor
+    u16(track.info.numberOfChannels),
+    // Number of channels
+    u16(16),
+    // Sample size (bits)
+    u16(0),
+    // Compression ID
+    u16(0),
+    // Packet size
+    fixed_16_16(track.info.sampleRate)
+    // Sample rate
+  ], [
+    AUDIO_CODEC_TO_CONFIGURATION_BOX[track.info.codec](track)
+  ]);
+  var esds = (track) => {
+    let description = new Uint8Array(track.info.decoderConfig.description);
+    return fullBox("esds", 0, 0, [
+      // https://stackoverflow.com/a/54803118
+      u32(58753152),
+      // TAG(3) = Object Descriptor ([2])
+      u8(32 + description.byteLength),
+      // length of this OD (which includes the next 2 tags)
+      u16(1),
+      // ES_ID = 1
+      u8(0),
+      // flags etc = 0
+      u32(75530368),
+      // TAG(4) = ES Descriptor ([2]) embedded in above OD
+      u8(18 + description.byteLength),
+      // length of this ESD
+      u8(64),
+      // MPEG-4 Audio
+      u8(21),
+      // stream type(6bits)=5 audio, flags(2bits)=1
+      u24(0),
+      // 24bit buffer size
+      u32(130071),
+      // max bitrate
+      u32(130071),
+      // avg bitrate
+      u32(92307584),
+      // TAG(5) = ASC ([2],[3]) embedded in above OD
+      u8(description.byteLength),
+      // length
+      ...description,
+      u32(109084800),
+      // TAG(6)
+      u8(1),
+      // length
+      u8(2)
+      // data
+    ]);
+  };
+  var dOps = (track) => {
+    let preskip = 3840;
+    let gain = 0;
+    const description = track.info.decoderConfig?.description;
+    if (description) {
+      if (description.byteLength < 18) {
+        throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");
+      }
+      const view2 = ArrayBuffer.isView(description) ? new DataView(description.buffer, description.byteOffset, description.byteLength) : new DataView(description);
+      preskip = view2.getUint16(10, true);
+      gain = view2.getInt16(14, true);
+    }
+    return box("dOps", [
+      u8(0),
+      // Version
+      u8(track.info.numberOfChannels),
+      // OutputChannelCount
+      u16(preskip),
+      u32(track.info.sampleRate),
+      // InputSampleRate
+      fixed_8_8(gain),
+      // OutputGain
+      u8(0)
+      // ChannelMappingFamily
+    ]);
+  };
+  var stts = (track) => {
+    return fullBox("stts", 0, 0, [
+      u32(track.timeToSampleTable.length),
+      // Number of entries
+      track.timeToSampleTable.map((x) => [
+        // Time-to-sample table
+        u32(x.sampleCount),
+        // Sample count
+        u32(x.sampleDelta)
+        // Sample duration
+      ])
+    ]);
+  };
+  var stss = (track) => {
+    if (track.samples.every((x) => x.type === "key"))
+      return null;
+    let keySamples = [...track.samples.entries()].filter(([, sample]) => sample.type === "key");
+    return fullBox("stss", 0, 0, [
+      u32(keySamples.length),
+      // Number of entries
+      keySamples.map(([index]) => u32(index + 1))
+      // Sync sample table
+    ]);
+  };
+  var stsc = (track) => {
+    return fullBox("stsc", 0, 0, [
+      u32(track.compactlyCodedChunkTable.length),
+      // Number of entries
+      track.compactlyCodedChunkTable.map((x) => [
+        // Sample-to-chunk table
+        u32(x.firstChunk),
+        // First chunk
+        u32(x.samplesPerChunk),
+        // Samples per chunk
+        u32(1)
+        // Sample description index
+      ])
+    ]);
+  };
+  var stsz = (track) => fullBox("stsz", 0, 0, [
+    u32(0),
+    // Sample size (0 means non-constant size)
+    u32(track.samples.length),
+    // Number of entries
+    track.samples.map((x) => u32(x.size))
+    // Sample size table
+  ]);
+  var stco = (track) => {
+    if (track.finalizedChunks.length > 0 && last(track.finalizedChunks).offset >= 2 ** 32) {
+      return fullBox("co64", 0, 0, [
+        u32(track.finalizedChunks.length),
+        // Number of entries
+        track.finalizedChunks.map((x) => u64(x.offset))
+        // Chunk offset table
+      ]);
+    }
+    return fullBox("stco", 0, 0, [
+      u32(track.finalizedChunks.length),
+      // Number of entries
+      track.finalizedChunks.map((x) => u32(x.offset))
+      // Chunk offset table
+    ]);
+  };
+  var ctts = (track) => {
+    return fullBox("ctts", 0, 0, [
+      u32(track.compositionTimeOffsetTable.length),
+      // Number of entries
+      track.compositionTimeOffsetTable.map((x) => [
+        // Time-to-sample table
+        u32(x.sampleCount),
+        // Sample count
+        u32(x.sampleCompositionTimeOffset)
+        // Sample offset
+      ])
+    ]);
+  };
+  var mvex = (tracks) => {
+    return box("mvex", null, tracks.map(trex));
+  };
+  var trex = (track) => {
+    return fullBox("trex", 0, 0, [
+      u32(track.id),
+      // Track ID
+      u32(1),
+      // Default sample description index
+      u32(0),
+      // Default sample duration
+      u32(0),
+      // Default sample size
+      u32(0)
+      // Default sample flags
+    ]);
+  };
+  var moof = (sequenceNumber, tracks) => {
+    return box("moof", null, [
+      mfhd(sequenceNumber),
+      ...tracks.map(traf)
+    ]);
+  };
+  var mfhd = (sequenceNumber) => {
+    return fullBox("mfhd", 0, 0, [
+      u32(sequenceNumber)
+      // Sequence number
+    ]);
+  };
+  var fragmentSampleFlags = (sample) => {
+    let byte1 = 0;
+    let byte2 = 0;
+    let byte3 = 0;
+    let byte4 = 0;
+    let sampleIsDifferenceSample = sample.type === "delta";
+    byte2 |= +sampleIsDifferenceSample;
+    if (sampleIsDifferenceSample) {
+      byte1 |= 1;
+    } else {
+      byte1 |= 2;
+    }
+    return byte1 << 24 | byte2 << 16 | byte3 << 8 | byte4;
+  };
+  var traf = (track) => {
+    return box("traf", null, [
+      tfhd(track),
+      tfdt(track),
+      trun(track)
+    ]);
+  };
+  var tfhd = (track) => {
+    let tfFlags = 0;
+    tfFlags |= 8;
+    tfFlags |= 16;
+    tfFlags |= 32;
+    tfFlags |= 131072;
+    let referenceSample = track.currentChunk.samples[1] ?? track.currentChunk.samples[0];
+    let referenceSampleInfo = {
+      duration: referenceSample.timescaleUnitsToNextSample,
+      size: referenceSample.size,
+      flags: fragmentSampleFlags(referenceSample)
+    };
+    return fullBox("tfhd", 0, tfFlags, [
+      u32(track.id),
+      // Track ID
+      u32(referenceSampleInfo.duration),
+      // Default sample duration
+      u32(referenceSampleInfo.size),
+      // Default sample size
+      u32(referenceSampleInfo.flags)
+      // Default sample flags
+    ]);
+  };
+  var tfdt = (track) => {
+    return fullBox("tfdt", 1, 0, [
+      u64(intoTimescale(track.currentChunk.startTimestamp, track.timescale))
+      // Base Media Decode Time
+    ]);
+  };
+  var trun = (track) => {
+    let allSampleDurations = track.currentChunk.samples.map((x) => x.timescaleUnitsToNextSample);
+    let allSampleSizes = track.currentChunk.samples.map((x) => x.size);
+    let allSampleFlags = track.currentChunk.samples.map(fragmentSampleFlags);
+    let allSampleCompositionTimeOffsets = track.currentChunk.samples.map((x) => intoTimescale(x.presentationTimestamp - x.decodeTimestamp, track.timescale));
+    let uniqueSampleDurations = new Set(allSampleDurations);
+    let uniqueSampleSizes = new Set(allSampleSizes);
+    let uniqueSampleFlags = new Set(allSampleFlags);
+    let uniqueSampleCompositionTimeOffsets = new Set(allSampleCompositionTimeOffsets);
+    let firstSampleFlagsPresent = uniqueSampleFlags.size === 2 && allSampleFlags[0] !== allSampleFlags[1];
+    let sampleDurationPresent = uniqueSampleDurations.size > 1;
+    let sampleSizePresent = uniqueSampleSizes.size > 1;
+    let sampleFlagsPresent = !firstSampleFlagsPresent && uniqueSampleFlags.size > 1;
+    let sampleCompositionTimeOffsetsPresent = uniqueSampleCompositionTimeOffsets.size > 1 || [...uniqueSampleCompositionTimeOffsets].some((x) => x !== 0);
+    let flags = 0;
+    flags |= 1;
+    flags |= 4 * +firstSampleFlagsPresent;
+    flags |= 256 * +sampleDurationPresent;
+    flags |= 512 * +sampleSizePresent;
+    flags |= 1024 * +sampleFlagsPresent;
+    flags |= 2048 * +sampleCompositionTimeOffsetsPresent;
+    return fullBox("trun", 1, flags, [
+      u32(track.currentChunk.samples.length),
+      // Sample count
+      u32(track.currentChunk.offset - track.currentChunk.moofOffset || 0),
+      // Data offset
+      firstSampleFlagsPresent ? u32(allSampleFlags[0]) : [],
+      track.currentChunk.samples.map((_, i) => [
+        sampleDurationPresent ? u32(allSampleDurations[i]) : [],
+        // Sample duration
+        sampleSizePresent ? u32(allSampleSizes[i]) : [],
+        // Sample size
+        sampleFlagsPresent ? u32(allSampleFlags[i]) : [],
+        // Sample flags
+        // Sample composition time offsets
+        sampleCompositionTimeOffsetsPresent ? i32(allSampleCompositionTimeOffsets[i]) : []
+      ])
+    ]);
+  };
+  var mfra = (tracks) => {
+    return box("mfra", null, [
+      ...tracks.map(tfra),
+      mfro()
+    ]);
+  };
+  var tfra = (track, trackIndex) => {
+    let version = 1;
+    return fullBox("tfra", version, 0, [
+      u32(track.id),
+      // Track ID
+      u32(63),
+      // This specifies that traf number, trun number and sample number are 32-bit ints
+      u32(track.finalizedChunks.length),
+      // Number of entries
+      track.finalizedChunks.map((chunk) => [
+        u64(intoTimescale(chunk.startTimestamp, track.timescale)),
+        // Time
+        u64(chunk.moofOffset),
+        // moof offset
+        u32(trackIndex + 1),
+        // traf number
+        u32(1),
+        // trun number
+        u32(1)
+        // Sample number
+      ])
+    ]);
+  };
+  var mfro = () => {
+    return fullBox("mfro", 0, 0, [
+      // This value needs to be overwritten manually from the outside, where the actual size of the enclosing mfra box
+      // is known
+      u32(0)
+      // Size
+    ]);
+  };
+  var VIDEO_CODEC_TO_BOX_NAME = {
+    "avc": "avc1",
+    "hevc": "hvc1",
+    "vp9": "vp09",
+    "av1": "av01"
+  };
+  var VIDEO_CODEC_TO_CONFIGURATION_BOX = {
+    "avc": avcC,
+    "hevc": hvcC,
+    "vp9": vpcC,
+    "av1": av1C
+  };
+  var AUDIO_CODEC_TO_BOX_NAME = {
+    "aac": "mp4a",
+    "opus": "Opus"
+  };
+  var AUDIO_CODEC_TO_CONFIGURATION_BOX = {
+    "aac": esds,
+    "opus": dOps
+  };
+
+  // src/target.ts
+  var isTarget = Symbol("isTarget");
+  var Target = class {
+  };
+  isTarget;
+  var ArrayBufferTarget = class extends Target {
+    constructor() {
+      super(...arguments);
+      this.buffer = null;
+    }
+  };
+  var StreamTarget = class extends Target {
+    constructor(options) {
+      super();
+      this.options = options;
+      if (typeof options !== "object") {
+        throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");
+      }
+      if (options.onData) {
+        if (typeof options.onData !== "function") {
+          throw new TypeError("options.onData, when provided, must be a function.");
+        }
+        if (options.onData.length < 2) {
+          throw new TypeError(
+            "options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs."
+          );
+        }
+      }
+      if (options.chunked !== void 0 && typeof options.chunked !== "boolean") {
+        throw new TypeError("options.chunked, when provided, must be a boolean.");
+      }
+      if (options.chunkSize !== void 0 && (!Number.isInteger(options.chunkSize) || options.chunkSize <= 0)) {
+        throw new TypeError("options.chunkSize, when provided, must be a positive integer.");
+      }
+    }
+  };
+  var FileSystemWritableFileStreamTarget = class extends Target {
+    constructor(stream, options) {
+      super();
+      this.stream = stream;
+      this.options = options;
+      if (!(stream instanceof FileSystemWritableFileStream)) {
+        throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");
+      }
+      if (options !== void 0 && typeof options !== "object") {
+        throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");
+      }
+      if (options) {
+        if (options.chunkSize !== void 0 && (!Number.isInteger(options.chunkSize) || options.chunkSize <= 0)) {
+          throw new TypeError("options.chunkSize, when provided, must be a positive integer");
+        }
+      }
+    }
+  };
+
+  // src/writer.ts
+  var _helper, _helperView;
+  var Writer = class {
+    constructor() {
+      this.pos = 0;
+      __privateAdd(this, _helper, new Uint8Array(8));
+      __privateAdd(this, _helperView, new DataView(__privateGet(this, _helper).buffer));
+      /**
+       * Stores the position from the start of the file to where boxes elements have been written. This is used to
+       * rewrite/edit elements that were already added before, and to measure sizes of things.
+       */
+      this.offsets = /* @__PURE__ */ new WeakMap();
+    }
+    /** Sets the current position for future writes to a new one. */
+    seek(newPos) {
+      this.pos = newPos;
+    }
+    writeU32(value) {
+      __privateGet(this, _helperView).setUint32(0, value, false);
+      this.write(__privateGet(this, _helper).subarray(0, 4));
+    }
+    writeU64(value) {
+      __privateGet(this, _helperView).setUint32(0, Math.floor(value / 2 ** 32), false);
+      __privateGet(this, _helperView).setUint32(4, value, false);
+      this.write(__privateGet(this, _helper).subarray(0, 8));
+    }
+    writeAscii(text) {
+      for (let i = 0; i < text.length; i++) {
+        __privateGet(this, _helperView).setUint8(i % 8, text.charCodeAt(i));
+        if (i % 8 === 7)
+          this.write(__privateGet(this, _helper));
+      }
+      if (text.length % 8 !== 0) {
+        this.write(__privateGet(this, _helper).subarray(0, text.length % 8));
+      }
+    }
+    writeBox(box2) {
+      this.offsets.set(box2, this.pos);
+      if (box2.contents && !box2.children) {
+        this.writeBoxHeader(box2, box2.size ?? box2.contents.byteLength + 8);
+        this.write(box2.contents);
+      } else {
+        let startPos = this.pos;
+        this.writeBoxHeader(box2, 0);
+        if (box2.contents)
+          this.write(box2.contents);
+        if (box2.children) {
+          for (let child of box2.children)
+            if (child)
+              this.writeBox(child);
+        }
+        let endPos = this.pos;
+        let size = box2.size ?? endPos - startPos;
+        this.seek(startPos);
+        this.writeBoxHeader(box2, size);
+        this.seek(endPos);
+      }
+    }
+    writeBoxHeader(box2, size) {
+      this.writeU32(box2.largeSize ? 1 : size);
+      this.writeAscii(box2.type);
+      if (box2.largeSize)
+        this.writeU64(size);
+    }
+    measureBoxHeader(box2) {
+      return 8 + (box2.largeSize ? 8 : 0);
+    }
+    patchBox(box2) {
+      let endPos = this.pos;
+      this.seek(this.offsets.get(box2));
+      this.writeBox(box2);
+      this.seek(endPos);
+    }
+    measureBox(box2) {
+      if (box2.contents && !box2.children) {
+        let headerSize = this.measureBoxHeader(box2);
+        return headerSize + box2.contents.byteLength;
+      } else {
+        let result = this.measureBoxHeader(box2);
+        if (box2.contents)
+          result += box2.contents.byteLength;
+        if (box2.children) {
+          for (let child of box2.children)
+            if (child)
+              result += this.measureBox(child);
+        }
+        return result;
+      }
+    }
+  };
+  _helper = new WeakMap();
+  _helperView = new WeakMap();
+  var _target, _buffer, _bytes, _maxPos, _ensureSize, ensureSize_fn;
+  var ArrayBufferTargetWriter = class extends Writer {
+    constructor(target) {
+      super();
+      __privateAdd(this, _ensureSize);
+      __privateAdd(this, _target, void 0);
+      __privateAdd(this, _buffer, new ArrayBuffer(2 ** 16));
+      __privateAdd(this, _bytes, new Uint8Array(__privateGet(this, _buffer)));
+      __privateAdd(this, _maxPos, 0);
+      __privateSet(this, _target, target);
+    }
+    write(data) {
+      __privateMethod(this, _ensureSize, ensureSize_fn).call(this, this.pos + data.byteLength);
+      __privateGet(this, _bytes).set(data, this.pos);
+      this.pos += data.byteLength;
+      __privateSet(this, _maxPos, Math.max(__privateGet(this, _maxPos), this.pos));
+    }
+    finalize() {
+      __privateMethod(this, _ensureSize, ensureSize_fn).call(this, this.pos);
+      __privateGet(this, _target).buffer = __privateGet(this, _buffer).slice(0, Math.max(__privateGet(this, _maxPos), this.pos));
+    }
+  };
+  _target = new WeakMap();
+  _buffer = new WeakMap();
+  _bytes = new WeakMap();
+  _maxPos = new WeakMap();
+  _ensureSize = new WeakSet();
+  ensureSize_fn = function(size) {
+    let newLength = __privateGet(this, _buffer).byteLength;
+    while (newLength < size)
+      newLength *= 2;
+    if (newLength === __privateGet(this, _buffer).byteLength)
+      return;
+    let newBuffer = new ArrayBuffer(newLength);
+    let newBytes = new Uint8Array(newBuffer);
+    newBytes.set(__privateGet(this, _bytes), 0);
+    __privateSet(this, _buffer, newBuffer);
+    __privateSet(this, _bytes, newBytes);
+  };
+  var _target2, _sections;
+  var StreamTargetWriter = class extends Writer {
+    constructor(target) {
+      super();
+      __privateAdd(this, _target2, void 0);
+      __privateAdd(this, _sections, []);
+      __privateSet(this, _target2, target);
+    }
+    write(data) {
+      __privateGet(this, _sections).push({
+        data: data.slice(),
+        start: this.pos
+      });
+      this.pos += data.byteLength;
+    }
+    flush() {
+      if (__privateGet(this, _sections).length === 0)
+        return;
+      let chunks = [];
+      let sorted = [...__privateGet(this, _sections)].sort((a, b) => a.start - b.start);
+      chunks.push({
+        start: sorted[0].start,
+        size: sorted[0].data.byteLength
+      });
+      for (let i = 1; i < sorted.length; i++) {
+        let lastChunk = chunks[chunks.length - 1];
+        let section = sorted[i];
+        if (section.start <= lastChunk.start + lastChunk.size) {
+          lastChunk.size = Math.max(lastChunk.size, section.start + section.data.byteLength - lastChunk.start);
+        } else {
+          chunks.push({
+            start: section.start,
+            size: section.data.byteLength
+          });
+        }
+      }
+      for (let chunk of chunks) {
+        chunk.data = new Uint8Array(chunk.size);
+        for (let section of __privateGet(this, _sections)) {
+          if (chunk.start <= section.start && section.start < chunk.start + chunk.size) {
+            chunk.data.set(section.data, section.start - chunk.start);
+          }
+        }
+        __privateGet(this, _target2).options.onData?.(chunk.data, chunk.start);
+      }
+      __privateGet(this, _sections).length = 0;
+    }
+    finalize() {
+    }
+  };
+  _target2 = new WeakMap();
+  _sections = new WeakMap();
+  var DEFAULT_CHUNK_SIZE = 2 ** 24;
+  var MAX_CHUNKS_AT_ONCE = 2;
+  var _target3, _chunkSize, _chunks, _writeDataIntoChunks, writeDataIntoChunks_fn, _insertSectionIntoChunk, insertSectionIntoChunk_fn, _createChunk, createChunk_fn, _flushChunks, flushChunks_fn;
+  var ChunkedStreamTargetWriter = class extends Writer {
+    constructor(target) {
+      super();
+      __privateAdd(this, _writeDataIntoChunks);
+      __privateAdd(this, _insertSectionIntoChunk);
+      __privateAdd(this, _createChunk);
+      __privateAdd(this, _flushChunks);
+      __privateAdd(this, _target3, void 0);
+      __privateAdd(this, _chunkSize, void 0);
+      /**
+       * The data is divided up into fixed-size chunks, whose contents are first filled in RAM and then flushed out.
+       * A chunk is flushed if all of its contents have been written.
+       */
+      __privateAdd(this, _chunks, []);
+      __privateSet(this, _target3, target);
+      __privateSet(this, _chunkSize, target.options?.chunkSize ?? DEFAULT_CHUNK_SIZE);
+      if (!Number.isInteger(__privateGet(this, _chunkSize)) || __privateGet(this, _chunkSize) < 2 ** 10) {
+        throw new Error("Invalid StreamTarget options: chunkSize must be an integer not smaller than 1024.");
+      }
+    }
+    write(data) {
+      __privateMethod(this, _writeDataIntoChunks, writeDataIntoChunks_fn).call(this, data, this.pos);
+      __privateMethod(this, _flushChunks, flushChunks_fn).call(this);
+      this.pos += data.byteLength;
+    }
+    finalize() {
+      __privateMethod(this, _flushChunks, flushChunks_fn).call(this, true);
+    }
+  };
+  _target3 = new WeakMap();
+  _chunkSize = new WeakMap();
+  _chunks = new WeakMap();
+  _writeDataIntoChunks = new WeakSet();
+  writeDataIntoChunks_fn = function(data, position) {
+    let chunkIndex = __privateGet(this, _chunks).findIndex((x) => x.start <= position && position < x.start + __privateGet(this, _chunkSize));
+    if (chunkIndex === -1)
+      chunkIndex = __privateMethod(this, _createChunk, createChunk_fn).call(this, position);
+    let chunk = __privateGet(this, _chunks)[chunkIndex];
+    let relativePosition = position - chunk.start;
+    let toWrite = data.subarray(0, Math.min(__privateGet(this, _chunkSize) - relativePosition, data.byteLength));
+    chunk.data.set(toWrite, relativePosition);
+    let section = {
+      start: relativePosition,
+      end: relativePosition + toWrite.byteLength
+    };
+    __privateMethod(this, _insertSectionIntoChunk, insertSectionIntoChunk_fn).call(this, chunk, section);
+    if (chunk.written[0].start === 0 && chunk.written[0].end === __privateGet(this, _chunkSize)) {
+      chunk.shouldFlush = true;
+    }
+    if (__privateGet(this, _chunks).length > MAX_CHUNKS_AT_ONCE) {
+      for (let i = 0; i < __privateGet(this, _chunks).length - 1; i++) {
+        __privateGet(this, _chunks)[i].shouldFlush = true;
+      }
+      __privateMethod(this, _flushChunks, flushChunks_fn).call(this);
+    }
+    if (toWrite.byteLength < data.byteLength) {
+      __privateMethod(this, _writeDataIntoChunks, writeDataIntoChunks_fn).call(this, data.subarray(toWrite.byteLength), position + toWrite.byteLength);
+    }
+  };
+  _insertSectionIntoChunk = new WeakSet();
+  insertSectionIntoChunk_fn = function(chunk, section) {
+    let low = 0;
+    let high = chunk.written.length - 1;
+    let index = -1;
+    while (low <= high) {
+      let mid = Math.floor(low + (high - low + 1) / 2);
+      if (chunk.written[mid].start <= section.start) {
+        low = mid + 1;
+        index = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    chunk.written.splice(index + 1, 0, section);
+    if (index === -1 || chunk.written[index].end < section.start)
+      index++;
+    while (index < chunk.written.length - 1 && chunk.written[index].end >= chunk.written[index + 1].start) {
+      chunk.written[index].end = Math.max(chunk.written[index].end, chunk.written[index + 1].end);
+      chunk.written.splice(index + 1, 1);
+    }
+  };
+  _createChunk = new WeakSet();
+  createChunk_fn = function(includesPosition) {
+    let start = Math.floor(includesPosition / __privateGet(this, _chunkSize)) * __privateGet(this, _chunkSize);
+    let chunk = {
+      start,
+      data: new Uint8Array(__privateGet(this, _chunkSize)),
+      written: [],
+      shouldFlush: false
+    };
+    __privateGet(this, _chunks).push(chunk);
+    __privateGet(this, _chunks).sort((a, b) => a.start - b.start);
+    return __privateGet(this, _chunks).indexOf(chunk);
+  };
+  _flushChunks = new WeakSet();
+  flushChunks_fn = function(force = false) {
+    for (let i = 0; i < __privateGet(this, _chunks).length; i++) {
+      let chunk = __privateGet(this, _chunks)[i];
+      if (!chunk.shouldFlush && !force)
+        continue;
+      for (let section of chunk.written) {
+        __privateGet(this, _target3).options.onData?.(
+          chunk.data.subarray(section.start, section.end),
+          chunk.start + section.start
+        );
+      }
+      __privateGet(this, _chunks).splice(i--, 1);
+    }
+  };
+  var FileSystemWritableFileStreamTargetWriter = class extends ChunkedStreamTargetWriter {
+    constructor(target) {
+      super(new StreamTarget({
+        onData: (data, position) => target.stream.write({
+          type: "write",
+          data,
+          position
+        }),
+        chunkSize: target.options?.chunkSize
+      }));
+    }
+  };
+
+  // src/muxer.ts
+  var GLOBAL_TIMESCALE = 1e3;
+  var SUPPORTED_VIDEO_CODECS = ["avc", "hevc", "vp9", "av1"];
+  var SUPPORTED_AUDIO_CODECS = ["aac", "opus"];
+  var TIMESTAMP_OFFSET = 2082844800;
+  var FIRST_TIMESTAMP_BEHAVIORS = ["strict", "offset", "cross-track-offset"];
+  var _options, _writer, _ftypSize, _mdat, _videoTrack, _audioTrack, _creationTime, _finalizedChunks, _nextFragmentNumber, _videoSampleQueue, _audioSampleQueue, _finalized, _validateOptions, validateOptions_fn, _writeHeader, writeHeader_fn, _computeMoovSizeUpperBound, computeMoovSizeUpperBound_fn, _prepareTracks, prepareTracks_fn, _generateMpeg4AudioSpecificConfig, generateMpeg4AudioSpecificConfig_fn, _createSampleForTrack, createSampleForTrack_fn, _addSampleToTrack, addSampleToTrack_fn, _validateTimestamp, validateTimestamp_fn, _finalizeCurrentChunk, finalizeCurrentChunk_fn, _finalizeFragment, finalizeFragment_fn, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn, _ensureNotFinalized, ensureNotFinalized_fn;
+  var Muxer = class {
+    constructor(options) {
+      __privateAdd(this, _validateOptions);
+      __privateAdd(this, _writeHeader);
+      __privateAdd(this, _computeMoovSizeUpperBound);
+      __privateAdd(this, _prepareTracks);
+      // https://wiki.multimedia.cx/index.php/MPEG-4_Audio
+      __privateAdd(this, _generateMpeg4AudioSpecificConfig);
+      __privateAdd(this, _createSampleForTrack);
+      __privateAdd(this, _addSampleToTrack);
+      __privateAdd(this, _validateTimestamp);
+      __privateAdd(this, _finalizeCurrentChunk);
+      __privateAdd(this, _finalizeFragment);
+      __privateAdd(this, _maybeFlushStreamingTargetWriter);
+      __privateAdd(this, _ensureNotFinalized);
+      __privateAdd(this, _options, void 0);
+      __privateAdd(this, _writer, void 0);
+      __privateAdd(this, _ftypSize, void 0);
+      __privateAdd(this, _mdat, void 0);
+      __privateAdd(this, _videoTrack, null);
+      __privateAdd(this, _audioTrack, null);
+      __privateAdd(this, _creationTime, Math.floor(Date.now() / 1e3) + TIMESTAMP_OFFSET);
+      __privateAdd(this, _finalizedChunks, []);
+      // Fields for fragmented MP4:
+      __privateAdd(this, _nextFragmentNumber, 1);
+      __privateAdd(this, _videoSampleQueue, []);
+      __privateAdd(this, _audioSampleQueue, []);
+      __privateAdd(this, _finalized, false);
+      __privateMethod(this, _validateOptions, validateOptions_fn).call(this, options);
+      options.video = deepClone(options.video);
+      options.audio = deepClone(options.audio);
+      options.fastStart = deepClone(options.fastStart);
+      this.target = options.target;
+      __privateSet(this, _options, {
+        firstTimestampBehavior: "strict",
+        ...options
+      });
+      if (options.target instanceof ArrayBufferTarget) {
+        __privateSet(this, _writer, new ArrayBufferTargetWriter(options.target));
+      } else if (options.target instanceof StreamTarget) {
+        __privateSet(this, _writer, options.target.options?.chunked ? new ChunkedStreamTargetWriter(options.target) : new StreamTargetWriter(options.target));
+      } else if (options.target instanceof FileSystemWritableFileStreamTarget) {
+        __privateSet(this, _writer, new FileSystemWritableFileStreamTargetWriter(options.target));
+      } else {
+        throw new Error(`Invalid target: ${options.target}`);
+      }
+      __privateMethod(this, _prepareTracks, prepareTracks_fn).call(this);
+      __privateMethod(this, _writeHeader, writeHeader_fn).call(this);
+    }
+    addVideoChunk(sample, meta, timestamp, compositionTimeOffset) {
+      if (!(sample instanceof EncodedVideoChunk)) {
+        throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");
+      }
+      if (timestamp !== void 0 && (!Number.isFinite(timestamp) || timestamp < 0)) {
+        throw new TypeError(
+          "addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number."
+        );
+      }
+      if (compositionTimeOffset !== void 0 && !Number.isFinite(compositionTimeOffset)) {
+        throw new TypeError(
+          "addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number."
+        );
+      }
+      let data = new Uint8Array(sample.byteLength);
+      sample.copyTo(data);
+      this.addVideoChunkRaw(
+        data,
+        sample.type,
+        timestamp ?? sample.timestamp,
+        sample.duration,
+        meta,
+        compositionTimeOffset
+      );
+    }
+    addVideoChunkRaw(data, type, timestamp, duration, meta, compositionTimeOffset) {
+      if (!(data instanceof Uint8Array)) {
+        throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");
+      }
+      if (type !== "key" && type !== "delta") {
+        throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");
+      }
+      if (!Number.isFinite(timestamp) || timestamp < 0) {
+        throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");
+      }
+      if (!Number.isFinite(duration) || duration < 0) {
+        throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");
+      }
+      if (compositionTimeOffset !== void 0 && !Number.isFinite(compositionTimeOffset)) {
+        throw new TypeError(
+          "addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number."
+        );
+      }
+      __privateMethod(this, _ensureNotFinalized, ensureNotFinalized_fn).call(this);
+      if (!__privateGet(this, _options).video)
+        throw new Error("No video track declared.");
+      if (typeof __privateGet(this, _options).fastStart === "object" && __privateGet(this, _videoTrack).samples.length === __privateGet(this, _options).fastStart.expectedVideoChunks) {
+        throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${__privateGet(this, _options).fastStart.expectedVideoChunks}).`);
+      }
+      let videoSample = __privateMethod(this, _createSampleForTrack, createSampleForTrack_fn).call(this, __privateGet(this, _videoTrack), data, type, timestamp, duration, meta, compositionTimeOffset);
+      if (__privateGet(this, _options).fastStart === "fragmented" && __privateGet(this, _audioTrack)) {
+        while (__privateGet(this, _audioSampleQueue).length > 0 && __privateGet(this, _audioSampleQueue)[0].decodeTimestamp <= videoSample.decodeTimestamp) {
+          let audioSample = __privateGet(this, _audioSampleQueue).shift();
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        }
+        if (videoSample.decodeTimestamp <= __privateGet(this, _audioTrack).lastDecodeTimestamp) {
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        } else {
+          __privateGet(this, _videoSampleQueue).push(videoSample);
+        }
+      } else {
+        __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+      }
+    }
+    addAudioChunk(sample, meta, timestamp) {
+      if (!(sample instanceof EncodedAudioChunk)) {
+        throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");
+      }
+      if (timestamp !== void 0 && (!Number.isFinite(timestamp) || timestamp < 0)) {
+        throw new TypeError(
+          "addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number."
+        );
+      }
+      let data = new Uint8Array(sample.byteLength);
+      sample.copyTo(data);
+      this.addAudioChunkRaw(data, sample.type, timestamp ?? sample.timestamp, sample.duration, meta);
+    }
+    addAudioChunkRaw(data, type, timestamp, duration, meta) {
+      if (!(data instanceof Uint8Array)) {
+        throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");
+      }
+      if (type !== "key" && type !== "delta") {
+        throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");
+      }
+      if (!Number.isFinite(timestamp) || timestamp < 0) {
+        throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");
+      }
+      if (!Number.isFinite(duration) || duration < 0) {
+        throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");
+      }
+      if (meta && typeof meta !== "object") {
+        throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");
+      }
+      __privateMethod(this, _ensureNotFinalized, ensureNotFinalized_fn).call(this);
+      if (!__privateGet(this, _options).audio)
+        throw new Error("No audio track declared.");
+      if (typeof __privateGet(this, _options).fastStart === "object" && __privateGet(this, _audioTrack).samples.length === __privateGet(this, _options).fastStart.expectedAudioChunks) {
+        throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${__privateGet(this, _options).fastStart.expectedAudioChunks}).`);
+      }
+      let audioSample = __privateMethod(this, _createSampleForTrack, createSampleForTrack_fn).call(this, __privateGet(this, _audioTrack), data, type, timestamp, duration, meta);
+      if (__privateGet(this, _options).fastStart === "fragmented" && __privateGet(this, _videoTrack)) {
+        while (__privateGet(this, _videoSampleQueue).length > 0 && __privateGet(this, _videoSampleQueue)[0].decodeTimestamp <= audioSample.decodeTimestamp) {
+          let videoSample = __privateGet(this, _videoSampleQueue).shift();
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        }
+        if (audioSample.decodeTimestamp <= __privateGet(this, _videoTrack).lastDecodeTimestamp) {
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        } else {
+          __privateGet(this, _audioSampleQueue).push(audioSample);
+        }
+      } else {
+        __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+      }
+    }
+    /** Finalizes the file, making it ready for use. Must be called after all video and audio chunks have been added. */
+    finalize() {
+      if (__privateGet(this, _finalized)) {
+        throw new Error("Cannot finalize a muxer more than once.");
+      }
+      if (__privateGet(this, _options).fastStart === "fragmented") {
+        for (let videoSample of __privateGet(this, _videoSampleQueue))
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _videoTrack), videoSample);
+        for (let audioSample of __privateGet(this, _audioSampleQueue))
+          __privateMethod(this, _addSampleToTrack, addSampleToTrack_fn).call(this, __privateGet(this, _audioTrack), audioSample);
+        __privateMethod(this, _finalizeFragment, finalizeFragment_fn).call(this, false);
+      } else {
+        if (__privateGet(this, _videoTrack))
+          __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, __privateGet(this, _videoTrack));
+        if (__privateGet(this, _audioTrack))
+          __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, __privateGet(this, _audioTrack));
+      }
+      let tracks = [__privateGet(this, _videoTrack), __privateGet(this, _audioTrack)].filter(Boolean);
+      if (__privateGet(this, _options).fastStart === "in-memory") {
+        let mdatSize;
+        for (let i = 0; i < 2; i++) {
+          let movieBox2 = moov(tracks, __privateGet(this, _creationTime));
+          let movieBoxSize = __privateGet(this, _writer).measureBox(movieBox2);
+          mdatSize = __privateGet(this, _writer).measureBox(__privateGet(this, _mdat));
+          let currentChunkPos = __privateGet(this, _writer).pos + movieBoxSize + mdatSize;
+          for (let chunk of __privateGet(this, _finalizedChunks)) {
+            chunk.offset = currentChunkPos;
+            for (let { data } of chunk.samples) {
+              currentChunkPos += data.byteLength;
+              mdatSize += data.byteLength;
+            }
+          }
+          if (currentChunkPos < 2 ** 32)
+            break;
+          if (mdatSize >= 2 ** 32)
+            __privateGet(this, _mdat).largeSize = true;
+        }
+        let movieBox = moov(tracks, __privateGet(this, _creationTime));
+        __privateGet(this, _writer).writeBox(movieBox);
+        __privateGet(this, _mdat).size = mdatSize;
+        __privateGet(this, _writer).writeBox(__privateGet(this, _mdat));
+        for (let chunk of __privateGet(this, _finalizedChunks)) {
+          for (let sample of chunk.samples) {
+            __privateGet(this, _writer).write(sample.data);
+            sample.data = null;
+          }
+        }
+      } else if (__privateGet(this, _options).fastStart === "fragmented") {
+        let startPos = __privateGet(this, _writer).pos;
+        let mfraBox = mfra(tracks);
+        __privateGet(this, _writer).writeBox(mfraBox);
+        let mfraBoxSize = __privateGet(this, _writer).pos - startPos;
+        __privateGet(this, _writer).seek(__privateGet(this, _writer).pos - 4);
+        __privateGet(this, _writer).writeU32(mfraBoxSize);
+      } else {
+        let mdatPos = __privateGet(this, _writer).offsets.get(__privateGet(this, _mdat));
+        let mdatSize = __privateGet(this, _writer).pos - mdatPos;
+        __privateGet(this, _mdat).size = mdatSize;
+        __privateGet(this, _mdat).largeSize = mdatSize >= 2 ** 32;
+        __privateGet(this, _writer).patchBox(__privateGet(this, _mdat));
+        let movieBox = moov(tracks, __privateGet(this, _creationTime));
+        if (typeof __privateGet(this, _options).fastStart === "object") {
+          __privateGet(this, _writer).seek(__privateGet(this, _ftypSize));
+          __privateGet(this, _writer).writeBox(movieBox);
+          let remainingBytes = mdatPos - __privateGet(this, _writer).pos;
+          __privateGet(this, _writer).writeBox(free(remainingBytes));
+        } else {
+          __privateGet(this, _writer).writeBox(movieBox);
+        }
+      }
+      __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+      __privateGet(this, _writer).finalize();
+      __privateSet(this, _finalized, true);
+    }
+  };
+  _options = new WeakMap();
+  _writer = new WeakMap();
+  _ftypSize = new WeakMap();
+  _mdat = new WeakMap();
+  _videoTrack = new WeakMap();
+  _audioTrack = new WeakMap();
+  _creationTime = new WeakMap();
+  _finalizedChunks = new WeakMap();
+  _nextFragmentNumber = new WeakMap();
+  _videoSampleQueue = new WeakMap();
+  _audioSampleQueue = new WeakMap();
+  _finalized = new WeakMap();
+  _validateOptions = new WeakSet();
+  validateOptions_fn = function(options) {
+    if (typeof options !== "object") {
+      throw new TypeError("The muxer requires an options object to be passed to its constructor.");
+    }
+    if (!(options.target instanceof Target)) {
+      throw new TypeError("The target must be provided and an instance of Target.");
+    }
+    if (options.video) {
+      if (!SUPPORTED_VIDEO_CODECS.includes(options.video.codec)) {
+        throw new TypeError(`Unsupported video codec: ${options.video.codec}`);
+      }
+      if (!Number.isInteger(options.video.width) || options.video.width <= 0) {
+        throw new TypeError(`Invalid video width: ${options.video.width}. Must be a positive integer.`);
+      }
+      if (!Number.isInteger(options.video.height) || options.video.height <= 0) {
+        throw new TypeError(`Invalid video height: ${options.video.height}. Must be a positive integer.`);
+      }
+      const videoRotation = options.video.rotation;
+      if (typeof videoRotation === "number" && ![0, 90, 180, 270].includes(videoRotation)) {
+        throw new TypeError(`Invalid video rotation: ${videoRotation}. Has to be 0, 90, 180 or 270.`);
+      } else if (Array.isArray(videoRotation) && (videoRotation.length !== 9 || videoRotation.some((value) => typeof value !== "number"))) {
+        throw new TypeError(`Invalid video transformation matrix: ${videoRotation.join()}`);
+      }
+      if (options.video.frameRate !== void 0 && (!Number.isInteger(options.video.frameRate) || options.video.frameRate <= 0)) {
+        throw new TypeError(
+          `Invalid video frame rate: ${options.video.frameRate}. Must be a positive integer.`
+        );
+      }
+    }
+    if (options.audio) {
+      if (!SUPPORTED_AUDIO_CODECS.includes(options.audio.codec)) {
+        throw new TypeError(`Unsupported audio codec: ${options.audio.codec}`);
+      }
+      if (!Number.isInteger(options.audio.numberOfChannels) || options.audio.numberOfChannels <= 0) {
+        throw new TypeError(
+          `Invalid number of audio channels: ${options.audio.numberOfChannels}. Must be a positive integer.`
+        );
+      }
+      if (!Number.isInteger(options.audio.sampleRate) || options.audio.sampleRate <= 0) {
+        throw new TypeError(
+          `Invalid audio sample rate: ${options.audio.sampleRate}. Must be a positive integer.`
+        );
+      }
+    }
+    if (options.firstTimestampBehavior && !FIRST_TIMESTAMP_BEHAVIORS.includes(options.firstTimestampBehavior)) {
+      throw new TypeError(`Invalid first timestamp behavior: ${options.firstTimestampBehavior}`);
+    }
+    if (typeof options.fastStart === "object") {
+      if (options.video) {
+        if (options.fastStart.expectedVideoChunks === void 0) {
+          throw new TypeError(`'fastStart' is an object but is missing property 'expectedVideoChunks'.`);
+        } else if (!Number.isInteger(options.fastStart.expectedVideoChunks) || options.fastStart.expectedVideoChunks < 0) {
+          throw new TypeError(`'expectedVideoChunks' must be a non-negative integer.`);
+        }
+      }
+      if (options.audio) {
+        if (options.fastStart.expectedAudioChunks === void 0) {
+          throw new TypeError(`'fastStart' is an object but is missing property 'expectedAudioChunks'.`);
+        } else if (!Number.isInteger(options.fastStart.expectedAudioChunks) || options.fastStart.expectedAudioChunks < 0) {
+          throw new TypeError(`'expectedAudioChunks' must be a non-negative integer.`);
+        }
+      }
+    } else if (![false, "in-memory", "fragmented"].includes(options.fastStart)) {
+      throw new TypeError(`'fastStart' option must be false, 'in-memory', 'fragmented' or an object.`);
+    }
+  };
+  _writeHeader = new WeakSet();
+  writeHeader_fn = function() {
+    __privateGet(this, _writer).writeBox(ftyp({
+      holdsAvc: __privateGet(this, _options).video?.codec === "avc",
+      fragmented: __privateGet(this, _options).fastStart === "fragmented"
+    }));
+    __privateSet(this, _ftypSize, __privateGet(this, _writer).pos);
+    if (__privateGet(this, _options).fastStart === "in-memory") {
+      __privateSet(this, _mdat, mdat(false));
+    } else if (__privateGet(this, _options).fastStart === "fragmented") {
+    } else {
+      if (typeof __privateGet(this, _options).fastStart === "object") {
+        let moovSizeUpperBound = __privateMethod(this, _computeMoovSizeUpperBound, computeMoovSizeUpperBound_fn).call(this);
+        __privateGet(this, _writer).seek(__privateGet(this, _writer).pos + moovSizeUpperBound);
+      }
+      __privateSet(this, _mdat, mdat(true));
+      __privateGet(this, _writer).writeBox(__privateGet(this, _mdat));
+    }
+    __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+  };
+  _computeMoovSizeUpperBound = new WeakSet();
+  computeMoovSizeUpperBound_fn = function() {
+    if (typeof __privateGet(this, _options).fastStart !== "object")
+      return;
+    let upperBound = 0;
+    let sampleCounts = [
+      __privateGet(this, _options).fastStart.expectedVideoChunks,
+      __privateGet(this, _options).fastStart.expectedAudioChunks
+    ];
+    for (let n of sampleCounts) {
+      if (!n)
+        continue;
+      upperBound += (4 + 4) * Math.ceil(2 / 3 * n);
+      upperBound += 4 * n;
+      upperBound += (4 + 4 + 4) * Math.ceil(2 / 3 * n);
+      upperBound += 4 * n;
+      upperBound += 8 * n;
+    }
+    upperBound += 4096;
+    return upperBound;
+  };
+  _prepareTracks = new WeakSet();
+  prepareTracks_fn = function() {
+    if (__privateGet(this, _options).video) {
+      __privateSet(this, _videoTrack, {
+        id: 1,
+        info: {
+          type: "video",
+          codec: __privateGet(this, _options).video.codec,
+          width: __privateGet(this, _options).video.width,
+          height: __privateGet(this, _options).video.height,
+          rotation: __privateGet(this, _options).video.rotation ?? 0,
+          decoderConfig: null
+        },
+        // The fallback contains many common frame rates as factors
+        timescale: __privateGet(this, _options).video.frameRate ?? 57600,
+        samples: [],
+        finalizedChunks: [],
+        currentChunk: null,
+        firstDecodeTimestamp: void 0,
+        lastDecodeTimestamp: -1,
+        timeToSampleTable: [],
+        compositionTimeOffsetTable: [],
+        lastTimescaleUnits: null,
+        lastSample: null,
+        compactlyCodedChunkTable: []
+      });
+    }
+    if (__privateGet(this, _options).audio) {
+      __privateSet(this, _audioTrack, {
+        id: __privateGet(this, _options).video ? 2 : 1,
+        info: {
+          type: "audio",
+          codec: __privateGet(this, _options).audio.codec,
+          numberOfChannels: __privateGet(this, _options).audio.numberOfChannels,
+          sampleRate: __privateGet(this, _options).audio.sampleRate,
+          decoderConfig: null
+        },
+        timescale: __privateGet(this, _options).audio.sampleRate,
+        samples: [],
+        finalizedChunks: [],
+        currentChunk: null,
+        firstDecodeTimestamp: void 0,
+        lastDecodeTimestamp: -1,
+        timeToSampleTable: [],
+        compositionTimeOffsetTable: [],
+        lastTimescaleUnits: null,
+        lastSample: null,
+        compactlyCodedChunkTable: []
+      });
+      if (__privateGet(this, _options).audio.codec === "aac") {
+        let guessedCodecPrivate = __privateMethod(this, _generateMpeg4AudioSpecificConfig, generateMpeg4AudioSpecificConfig_fn).call(
+          this,
+          2,
+          // Object type for AAC-LC, since it's the most common
+          __privateGet(this, _options).audio.sampleRate,
+          __privateGet(this, _options).audio.numberOfChannels
+        );
+        __privateGet(this, _audioTrack).info.decoderConfig = {
+          codec: __privateGet(this, _options).audio.codec,
+          description: guessedCodecPrivate,
+          numberOfChannels: __privateGet(this, _options).audio.numberOfChannels,
+          sampleRate: __privateGet(this, _options).audio.sampleRate
+        };
+      }
+    }
+  };
+  _generateMpeg4AudioSpecificConfig = new WeakSet();
+  generateMpeg4AudioSpecificConfig_fn = function(objectType, sampleRate, numberOfChannels) {
+    let frequencyIndices = [96e3, 88200, 64e3, 48e3, 44100, 32e3, 24e3, 22050, 16e3, 12e3, 11025, 8e3, 7350];
+    let frequencyIndex = frequencyIndices.indexOf(sampleRate);
+    let channelConfig = numberOfChannels;
+    let configBits = "";
+    configBits += objectType.toString(2).padStart(5, "0");
+    configBits += frequencyIndex.toString(2).padStart(4, "0");
+    if (frequencyIndex === 15)
+      configBits += sampleRate.toString(2).padStart(24, "0");
+    configBits += channelConfig.toString(2).padStart(4, "0");
+    let paddingLength = Math.ceil(configBits.length / 8) * 8;
+    configBits = configBits.padEnd(paddingLength, "0");
+    let configBytes = new Uint8Array(configBits.length / 8);
+    for (let i = 0; i < configBits.length; i += 8) {
+      configBytes[i / 8] = parseInt(configBits.slice(i, i + 8), 2);
+    }
+    return configBytes;
+  };
+  _createSampleForTrack = new WeakSet();
+  createSampleForTrack_fn = function(track, data, type, timestamp, duration, meta, compositionTimeOffset) {
+    let presentationTimestampInSeconds = timestamp / 1e6;
+    let decodeTimestampInSeconds = (timestamp - (compositionTimeOffset ?? 0)) / 1e6;
+    let durationInSeconds = duration / 1e6;
+    let adjusted = __privateMethod(this, _validateTimestamp, validateTimestamp_fn).call(this, presentationTimestampInSeconds, decodeTimestampInSeconds, track);
+    presentationTimestampInSeconds = adjusted.presentationTimestamp;
+    decodeTimestampInSeconds = adjusted.decodeTimestamp;
+    if (meta?.decoderConfig) {
+      if (track.info.decoderConfig === null) {
+        track.info.decoderConfig = meta.decoderConfig;
+      } else {
+        Object.assign(track.info.decoderConfig, meta.decoderConfig);
+      }
+    }
+    let sample = {
+      presentationTimestamp: presentationTimestampInSeconds,
+      decodeTimestamp: decodeTimestampInSeconds,
+      duration: durationInSeconds,
+      data,
+      size: data.byteLength,
+      type,
+      // Will be refined once the next sample comes in
+      timescaleUnitsToNextSample: intoTimescale(durationInSeconds, track.timescale)
+    };
+    return sample;
+  };
+  _addSampleToTrack = new WeakSet();
+  addSampleToTrack_fn = function(track, sample) {
+    if (__privateGet(this, _options).fastStart !== "fragmented") {
+      track.samples.push(sample);
+    }
+    const sampleCompositionTimeOffset = intoTimescale(sample.presentationTimestamp - sample.decodeTimestamp, track.timescale);
+    if (track.lastTimescaleUnits !== null) {
+      let timescaleUnits = intoTimescale(sample.decodeTimestamp, track.timescale, false);
+      let delta = Math.round(timescaleUnits - track.lastTimescaleUnits);
+      track.lastTimescaleUnits += delta;
+      track.lastSample.timescaleUnitsToNextSample = delta;
+      if (__privateGet(this, _options).fastStart !== "fragmented") {
+        let lastTableEntry = last(track.timeToSampleTable);
+        if (lastTableEntry.sampleCount === 1) {
+          lastTableEntry.sampleDelta = delta;
+          lastTableEntry.sampleCount++;
+        } else if (lastTableEntry.sampleDelta === delta) {
+          lastTableEntry.sampleCount++;
+        } else {
+          lastTableEntry.sampleCount--;
+          track.timeToSampleTable.push({
+            sampleCount: 2,
+            sampleDelta: delta
+          });
+        }
+        const lastCompositionTimeOffsetTableEntry = last(track.compositionTimeOffsetTable);
+        if (lastCompositionTimeOffsetTableEntry.sampleCompositionTimeOffset === sampleCompositionTimeOffset) {
+          lastCompositionTimeOffsetTableEntry.sampleCount++;
+        } else {
+          track.compositionTimeOffsetTable.push({
+            sampleCount: 1,
+            sampleCompositionTimeOffset
+          });
+        }
+      }
+    } else {
+      track.lastTimescaleUnits = 0;
+      if (__privateGet(this, _options).fastStart !== "fragmented") {
+        track.timeToSampleTable.push({
+          sampleCount: 1,
+          sampleDelta: intoTimescale(sample.duration, track.timescale)
+        });
+        track.compositionTimeOffsetTable.push({
+          sampleCount: 1,
+          sampleCompositionTimeOffset
+        });
+      }
+    }
+    track.lastSample = sample;
+    let beginNewChunk = false;
+    if (!track.currentChunk) {
+      beginNewChunk = true;
+    } else {
+      let currentChunkDuration = sample.presentationTimestamp - track.currentChunk.startTimestamp;
+      if (__privateGet(this, _options).fastStart === "fragmented") {
+        let mostImportantTrack = __privateGet(this, _videoTrack) ?? __privateGet(this, _audioTrack);
+        if (track === mostImportantTrack && sample.type === "key" && currentChunkDuration >= 1) {
+          beginNewChunk = true;
+          __privateMethod(this, _finalizeFragment, finalizeFragment_fn).call(this);
+        }
+      } else {
+        beginNewChunk = currentChunkDuration >= 0.5;
+      }
+    }
+    if (beginNewChunk) {
+      if (track.currentChunk) {
+        __privateMethod(this, _finalizeCurrentChunk, finalizeCurrentChunk_fn).call(this, track);
+      }
+      track.currentChunk = {
+        startTimestamp: sample.presentationTimestamp,
+        samples: []
+      };
+    }
+    track.currentChunk.samples.push(sample);
+  };
+  _validateTimestamp = new WeakSet();
+  validateTimestamp_fn = function(presentationTimestamp, decodeTimestamp, track) {
+    const strictTimestampBehavior = __privateGet(this, _options).firstTimestampBehavior === "strict";
+    const noLastDecodeTimestamp = track.lastDecodeTimestamp === -1;
+    const timestampNonZero = decodeTimestamp !== 0;
+    if (strictTimestampBehavior && noLastDecodeTimestamp && timestampNonZero) {
+      throw new Error(
+        `The first chunk for your media track must have a timestamp of 0 (received DTS=${decodeTimestamp}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.
+
+If you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.
+`
+      );
+    } else if (__privateGet(this, _options).firstTimestampBehavior === "offset" || __privateGet(this, _options).firstTimestampBehavior === "cross-track-offset") {
+      if (track.firstDecodeTimestamp === void 0) {
+        track.firstDecodeTimestamp = decodeTimestamp;
+      }
+      let baseDecodeTimestamp;
+      if (__privateGet(this, _options).firstTimestampBehavior === "offset") {
+        baseDecodeTimestamp = track.firstDecodeTimestamp;
+      } else {
+        baseDecodeTimestamp = Math.min(
+          __privateGet(this, _videoTrack)?.firstDecodeTimestamp ?? Infinity,
+          __privateGet(this, _audioTrack)?.firstDecodeTimestamp ?? Infinity
+        );
+      }
+      decodeTimestamp -= baseDecodeTimestamp;
+      presentationTimestamp -= baseDecodeTimestamp;
+    }
+    if (decodeTimestamp < track.lastDecodeTimestamp) {
+      throw new Error(
+        `Timestamps must be monotonically increasing (DTS went from ${track.lastDecodeTimestamp * 1e6} to ${decodeTimestamp * 1e6}).`
+      );
+    }
+    track.lastDecodeTimestamp = decodeTimestamp;
+    return { presentationTimestamp, decodeTimestamp };
+  };
+  _finalizeCurrentChunk = new WeakSet();
+  finalizeCurrentChunk_fn = function(track) {
+    if (__privateGet(this, _options).fastStart === "fragmented") {
+      throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");
+    }
+    if (!track.currentChunk)
+      return;
+    track.finalizedChunks.push(track.currentChunk);
+    __privateGet(this, _finalizedChunks).push(track.currentChunk);
+    if (track.compactlyCodedChunkTable.length === 0 || last(track.compactlyCodedChunkTable).samplesPerChunk !== track.currentChunk.samples.length) {
+      track.compactlyCodedChunkTable.push({
+        firstChunk: track.finalizedChunks.length,
+        // 1-indexed
+        samplesPerChunk: track.currentChunk.samples.length
+      });
+    }
+    if (__privateGet(this, _options).fastStart === "in-memory") {
+      track.currentChunk.offset = 0;
+      return;
+    }
+    track.currentChunk.offset = __privateGet(this, _writer).pos;
+    for (let sample of track.currentChunk.samples) {
+      __privateGet(this, _writer).write(sample.data);
+      sample.data = null;
+    }
+    __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+  };
+  _finalizeFragment = new WeakSet();
+  finalizeFragment_fn = function(flushStreamingWriter = true) {
+    if (__privateGet(this, _options).fastStart !== "fragmented") {
+      throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");
+    }
+    let tracks = [__privateGet(this, _videoTrack), __privateGet(this, _audioTrack)].filter((track) => track && track.currentChunk);
+    if (tracks.length === 0)
+      return;
+    let fragmentNumber = __privateWrapper(this, _nextFragmentNumber)._++;
+    if (fragmentNumber === 1) {
+      let movieBox = moov(tracks, __privateGet(this, _creationTime), true);
+      __privateGet(this, _writer).writeBox(movieBox);
+    }
+    let moofOffset = __privateGet(this, _writer).pos;
+    let moofBox = moof(fragmentNumber, tracks);
+    __privateGet(this, _writer).writeBox(moofBox);
+    {
+      let mdatBox = mdat(false);
+      let totalTrackSampleSize = 0;
+      for (let track of tracks) {
+        for (let sample of track.currentChunk.samples) {
+          totalTrackSampleSize += sample.size;
+        }
+      }
+      let mdatSize = __privateGet(this, _writer).measureBox(mdatBox) + totalTrackSampleSize;
+      if (mdatSize >= 2 ** 32) {
+        mdatBox.largeSize = true;
+        mdatSize = __privateGet(this, _writer).measureBox(mdatBox) + totalTrackSampleSize;
+      }
+      mdatBox.size = mdatSize;
+      __privateGet(this, _writer).writeBox(mdatBox);
+    }
+    for (let track of tracks) {
+      track.currentChunk.offset = __privateGet(this, _writer).pos;
+      track.currentChunk.moofOffset = moofOffset;
+      for (let sample of track.currentChunk.samples) {
+        __privateGet(this, _writer).write(sample.data);
+        sample.data = null;
+      }
+    }
+    let endPos = __privateGet(this, _writer).pos;
+    __privateGet(this, _writer).seek(__privateGet(this, _writer).offsets.get(moofBox));
+    let newMoofBox = moof(fragmentNumber, tracks);
+    __privateGet(this, _writer).writeBox(newMoofBox);
+    __privateGet(this, _writer).seek(endPos);
+    for (let track of tracks) {
+      track.finalizedChunks.push(track.currentChunk);
+      __privateGet(this, _finalizedChunks).push(track.currentChunk);
+      track.currentChunk = null;
+    }
+    if (flushStreamingWriter) {
+      __privateMethod(this, _maybeFlushStreamingTargetWriter, maybeFlushStreamingTargetWriter_fn).call(this);
+    }
+  };
+  _maybeFlushStreamingTargetWriter = new WeakSet();
+  maybeFlushStreamingTargetWriter_fn = function() {
+    if (__privateGet(this, _writer) instanceof StreamTargetWriter) {
+      __privateGet(this, _writer).flush();
+    }
+  };
+  _ensureNotFinalized = new WeakSet();
+  ensureNotFinalized_fn = function() {
+    if (__privateGet(this, _finalized)) {
+      throw new Error("Cannot add new video or audio chunks after the file has been finalized.");
+    }
+  };
+  return __toCommonJS(src_exports);
+})();
+if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
+</script>
+<script>
+const ICON_PATHS={"sparkles":["M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z","M20 2v4","M22 4h-4","M2 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],"zap":["M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"],"rocket":["M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5","M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09","M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z","M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"],"star":["M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"],"heart":["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"],"shield":["M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z","m9 12 2 2 4-4"],"clock":["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","M12 6v6l4 2"],"gift":["M12 7v14","M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8","M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5","M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z"],"tag":["M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z","M7 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0"],"percent":["M19 5L5 19","M4 6.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0","M15 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"],"check":["M20 6 9 17l-5-5"],"x":["M18 6 6 18","m6 6 12 12"],"trending-up":["M16 7h6v6","m22 7-8.5 8.5-5-5L2 17"],"users":["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2","M16 3.128a4 4 0 0 1 0 7.744","M22 21v-2a4 4 0 0 0-3-3.87","M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"],"phone":["M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"],"globe":["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20","M2 12h20"],"smartphone":["M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2z","M12 18h.01"],"laptop":["M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z","M20.054 15.987H3.946"],"coffee":["M10 2v2","M14 2v2","M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1","M6 2v2"],"shopping-bag":["M16 10a4 4 0 0 1-8 0","M3.103 6.034h17.794","M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"],"truck":["M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2","M15 18H9","M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14","M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],"wallet":["M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1","M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"],"chart":["M3 3v16a2 2 0 0 0 2 2h16","M18 17V9","M13 17V5","M8 17v-3"],"message":["M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"],"camera":["M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z","M9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],"map-pin":["M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0","M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"],"calendar":["M8 2v3","M16 2v3","M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z","M3 9h18"],"graduation-cap":["M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z","M22 10v6","M6 12.5V16a6 3 0 0 0 12 0v-3.5"],"dumbbell":["M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z","m2.5 21.5 1.4-1.4","m20.1 3.9 1.4-1.4","M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z","m9.6 14.4 4.8-4.8"],"home":["M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8","M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"],"car":["M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2","M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","M9 17h6","M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],"utensils":["M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2","M7 2v20","M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"],"scissors":["M3 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","M8.12 8.12 12 12","M20 4 8.12 15.88","M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","M14.8 14.8 20 20"],"stethoscope":["M11 2v2","M5 2v2","M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1","M8 15a6 6 0 0 0 12 0v-3","M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],"code":["m16 18 6-6-6-6","m8 6-6 6 6 6"],"bot":["M12 8V4H8","M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z","M2 14h2","M20 14h2","M15 13v2","M9 13v2"],"flame":["M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"],"crown":["M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z","M5 21h14"],"lock":["M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z","M7 11V7a5 5 0 0 1 10 0v4"],"bell":["M10.268 21a2 2 0 0 0 3.464 0","M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"],"target":["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0","M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"],"lightbulb":["M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5","M9 18h6","M10 22h4"],"award":["m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526","M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"],"music":["M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19","M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","M3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"]};
+/* ===================== Reel engine (canvas) =====================
+   Same JSON as the repo's videos/<slug>.json. Draws every frame on a 1080x1920 canvas
+   (x2 for 4K) and encodes it in the phone's own browser. */
+const W = 1080, H = 1920, SAFE = { top: 230, bottom: 470, left: 72, right: 150 };
+const CW = W - SAFE.left - SAFE.right, CX = SAFE.left + CW / 2, CAP_Y = 1352;
+const JAK = '"Plus Jakarta Sans", Inter, sans-serif', INTER = 'Inter, sans-serif', MONO = '"JetBrains Mono", monospace', SERIF = '"Playfair Display", Georgia, serif';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgba = (h, a) => { if (!h || h[0] !== '#') return h; const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; };
+const lum = (h) => { const c = hexRgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const EASE = {
+  cubic: (t) => 1 - (1 - t) ** 3,
+  back: (t) => { const c = 1.9; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; },
+  elastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 2 ** (-9 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3.2) + 1),
+  quint: (t) => 1 - (1 - t) ** 5,
+};
+const MOTIONS = {
+  smooth: { ease: EASE.cubic, dur: 0.75, stagger: 0.12, punch: 0.03, tr: ['blur-fade', 'slide-up', 'zoom'] },
+  punchy: { ease: EASE.back, dur: 0.5, stagger: 0.08, punch: 0.09, tr: ['zoom', 'wipe', 'slide-up'] },
+  bouncy: { ease: EASE.elastic, dur: 0.9, stagger: 0.1, punch: 0.06, tr: ['slide-left', 'zoom', 'slide-up'] },
+  snappy: { ease: EASE.quint, dur: 0.38, stagger: 0.06, punch: 0.05, tr: ['wipe', 'slide-left', 'zoom'] },
+};
+const BGS = ['orbs', 'mesh', 'rays', 'waves', 'bokeh', 'grid', 'aurora'];
+
+const THEMES = {
+  'luxury-white-gold': { dark: false, bg: ['#FFFFFF', '#FBFCFE', '#F2F5FB'], orbs: ['#2563EB', '#D97706', '#1E3A8A'], orbA: 0.11, pattern: 'dots', text: '#0B1533', sub: '#475569', accent: '#1D4ED8', accent2: '#D97706', power: '#B45309', danger: '#DC2626', success: '#059669', card: 'soft', radius: 40, btn: ['#1D4ED8', '#1E3A8A'], btnText: '#FFFFFF', head: [JAK, 800, false], cap: ['pill', 'rgba(11,21,51,0.92)', '#FFFFFF', '#FBBF24'], motion: 'smooth', bgs: ['orbs', 'rays', 'mesh'], glow: false },
+  'apple-minimal': { dark: false, bg: ['#F5F5F7', '#FFFFFF'], orbs: ['#A1A1AA', '#E4E4E7', '#D4D4D8'], orbA: 0.16, pattern: 'none', text: '#1D1D1F', sub: '#6E6E73', accent: '#0071E3', accent2: '#1D1D1F', power: '#0071E3', danger: '#FF3B30', success: '#34C759', card: 'solid', radius: 44, btn: ['#1D1D1F', '#000000'], btnText: '#FFFFFF', head: [JAK, 800, false], cap: ['bare', 'transparent', '#1D1D1F', '#0071E3'], motion: 'smooth', bgs: ['orbs', 'mesh', 'waves'], glow: false },
+  'viral-dark-neon': { dark: true, bg: ['#1B1F3B', '#0B0D17', '#05060B'], radial: true, orbs: ['#22D3EE', '#A855F7', '#6366F1'], orbA: 0.24, pattern: 'lines', text: '#F8FAFC', sub: '#A5B4FC', accent: '#22D3EE', accent2: '#A855F7', power: '#22D3EE', danger: '#F43F5E', success: '#4ADE80', card: 'glassDark', radius: 36, btn: ['#22D3EE', '#A855F7'], btnText: '#05060B', head: [JAK, 800, true], cap: ['box', 'rgba(5,6,11,0.82)', '#F8FAFC', '#22D3EE'], motion: 'punchy', bgs: ['grid', 'rays', 'aurora', 'orbs'], glow: true },
+  'bold-creator': { dark: true, bg: ['#0A0A0A', '#141414'], orbs: ['#FACC15', '#FDE047', '#EAB308'], orbA: 0.1, pattern: 'lines', text: '#FFFFFF', sub: '#D4D4D4', accent: '#FACC15', accent2: '#FFFFFF', power: '#FACC15', danger: '#EF4444', success: '#FACC15', card: 'brutal', radius: 20, btn: ['#FACC15', '#EAB308'], btnText: '#0A0A0A', head: [JAK, 800, true], cap: ['box', '#FACC15', '#0A0A0A', '#B91C1C'], motion: 'snappy', bgs: ['grid', 'rays', 'waves'], glow: false },
+  'festive-premium': { dark: true, bg: ['#3B0A12', '#1A0508', '#0D0204'], radial: true, orbs: ['#F59E0B', '#DC2626', '#FDE68A'], orbA: 0.22, pattern: 'dots', text: '#FFF7ED', sub: '#FCD9A8', accent: '#F59E0B', accent2: '#DC2626', power: '#FBBF24', danger: '#F87171', success: '#34D399', card: 'glassWarm', radius: 40, btn: ['#FBBF24', '#D97706'], btnText: '#1A0508', head: [JAK, 800, false], cap: ['pill', 'rgba(26,5,8,0.85)', '#FFF7ED', '#FBBF24'], motion: 'bouncy', bgs: ['bokeh', 'rays', 'orbs'], glow: true },
+  'saas-glass': { dark: false, bg: ['#EEF2FF', '#F8FAFC', '#ECFEFF'], orbs: ['#6366F1', '#06B6D4', '#8B5CF6'], orbA: 0.22, pattern: 'dots', text: '#111827', sub: '#4B5563', accent: '#4F46E5', accent2: '#06B6D4', power: '#4F46E5', danger: '#E11D48', success: '#10B981', card: 'glassLight', radius: 36, btn: ['#4F46E5', '#06B6D4'], btnText: '#FFFFFF', head: [JAK, 800, false], cap: ['pill', 'rgba(255,255,255,0.9)', '#111827', '#4F46E5'], motion: 'smooth', bgs: ['mesh', 'grid', 'orbs', 'aurora'], glow: false },
+  'sunset-pop': { dark: false, bg: ['#FFF1E6', '#FFE4EC', '#F3E8FF'], orbs: ['#FB7185', '#F97316', '#A855F7'], orbA: 0.24, pattern: 'none', text: '#2A0E2E', sub: '#6B3A5E', accent: '#E11D74', accent2: '#F97316', power: '#E11D74', danger: '#DC2626', success: '#16A34A', card: 'glassLight', radius: 48, btn: ['#F97316', '#E11D74', '#A855F7'], btnText: '#FFFFFF', head: [JAK, 800, false], cap: ['box', '#2A0E2E', '#FFFFFF', '#FDBA74'], motion: 'bouncy', bgs: ['mesh', 'bokeh', 'waves'], glow: false },
+  'emerald-fintech': { dark: true, bg: ['#053B2F', '#03211B', '#010F0C'], radial: true, orbs: ['#10B981', '#34D399', '#0EA5E9'], orbA: 0.2, pattern: 'lines', text: '#ECFDF5', sub: '#A7F3D0', accent: '#34D399', accent2: '#0EA5E9', power: '#6EE7B7', danger: '#FB7185', success: '#34D399', card: 'glassGreen', radius: 32, btn: ['#34D399', '#059669'], btnText: '#022C22', head: [JAK, 800, false], cap: ['pill', 'rgba(1,15,12,0.85)', '#ECFDF5', '#6EE7B7'], motion: 'smooth', bgs: ['aurora', 'grid', 'orbs', 'waves'], glow: true },
+};
+const THEME_IDS = Object.keys(THEMES);
+const FONTS = { bold: [JAK, 800], clean: [INTER, 700], tech: [MONO, 800], classic: [SERIF, 700] };
+
+function cardStyle(kind, th, r) {
+  const a = th.accent;
+  const K = {
+    soft: { fill: 'rgba(255,255,255,0.92)', stroke: 'rgba(15,23,42,0.08)', sw: 2, sh: ['rgba(15,23,42,0.12)', 50, 22] },
+    solid: { fill: th.dark ? '#16181F' : '#FFFFFF', stroke: th.dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)', sw: 2, sh: [th.dark ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.1)', 46, 18] },
+    glassDark: { fill: 'rgba(17,20,40,0.74)', stroke: 'rgba(165,180,252,0.22)', sw: 2, sh: ['rgba(0,0,0,0.55)', 50, 20] },
+    glassWarm: { fill: 'rgba(60,12,20,0.72)', stroke: 'rgba(251,191,36,0.38)', sw: 2, sh: ['rgba(0,0,0,0.5)', 50, 20] },
+    glassGreen: { fill: 'rgba(6,48,38,0.7)', stroke: 'rgba(52,211,153,0.25)', sw: 2, sh: ['rgba(0,0,0,0.5)', 50, 20] },
+    glassLight: { fill: 'rgba(255,255,255,0.68)', stroke: 'rgba(255,255,255,0.95)', sw: 2, sh: [rgba(a, 0.16), 44, 16] },
+    glass: th.dark ? { fill: 'rgba(255,255,255,0.08)', stroke: 'rgba(255,255,255,0.16)', sw: 2, sh: ['rgba(0,0,0,0.5)', 50, 20] } : { fill: 'rgba(255,255,255,0.62)', stroke: 'rgba(255,255,255,0.9)', sw: 2, sh: [rgba(a, 0.16), 44, 16] },
+    outline: { fill: th.dark ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.25)', stroke: rgba(a, 0.7), sw: 3, sh: null },
+    brutal: { fill: th.dark ? '#171717' : '#FFFFFF', stroke: a, sw: 4, sh: null, solid: a },
+  }[kind] || {};
+  return { ...K, r };
+}
+
+function applyStyle(base, st, rnd) {
+  const t = JSON.parse(JSON.stringify(base));
+  if (!st) return t;
+  const ok = (h) => typeof h === 'string' && /^#[0-9a-fA-F]{6}$/.test(h);
+  if (st.background) {
+    const b = (Array.isArray(st.background) ? st.background : [st.background]).filter(ok);
+    if (b.length) {
+      t.bg = b; t.radial = b.length > 2 && rnd() > 0.5;
+      t.dark = b.reduce((s, c) => s + lum(c), 0) / b.length < 0.3;
+      if (!ok(st.text)) t.text = t.dark ? '#F8FAFC' : '#0F172A';
+      if (!ok(st.subtext)) t.sub = t.dark ? 'rgba(248,250,252,0.72)' : 'rgba(15,23,42,0.66)';
+      if (!st.cards) t.card = 'glass';
+      t.cap = t.dark ? ['pill', 'rgba(0,0,0,0.72)', '#FFFFFF', t.cap[3]] : ['pill', 'rgba(255,255,255,0.92)', t.text, t.cap[3]];
+    }
+  }
+  if (ok(st.text)) t.text = st.text;
+  if (ok(st.subtext)) t.sub = st.subtext;
+  if (ok(st.accent)) {
+    const a2 = ok(st.accent2) ? st.accent2 : st.accent, hi = ok(st.highlight) ? st.highlight : st.accent;
+    Object.assign(t, { accent: st.accent, power: hi, orbs: [st.accent, a2, hi], btn: [st.accent, a2], btnText: lum(st.accent) > 0.45 ? '#0A0A0A' : '#FFFFFF' });
+    t.cap[3] = hi;
+  }
+  if (ok(st.accent2)) t.accent2 = st.accent2;
+  if (ok(st.highlight)) { t.power = st.highlight; t.cap[3] = st.highlight; }
+  if (FONTS[st.font]) t.head = [...FONTS[st.font], t.head[2]];
+  if (typeof st.uppercase === 'boolean') t.head[2] = st.uppercase;
+  if (st.cards) t.card = st.cards;
+  if (st.corners) t.radius = { sharp: 12, soft: t.radius, round: 52 }[st.corners] ?? t.radius;
+  if (typeof st.glow === 'boolean') t.glow = st.glow;
+  if (st.pattern) t.pattern = st.pattern;
+  if (st.captions) {
+    const c = st.captions;
+    t.cap = [c, c === 'bare' ? 'transparent' : t.dark ? 'rgba(0,0,0,0.72)' : c === 'box' ? t.text : 'rgba(255,255,255,0.92)', c === 'bare' ? t.text : t.dark || c === 'box' ? '#FFFFFF' : t.text, t.cap[3]];
+  }
+  if (BGS.includes(st.bg)) t.bgs = [st.bg];
+  if (MOTIONS[st.motion]) t.motion = st.motion;
+  return t;
+}
+
+/* ---------- text ---------- */
+function richWords(text, upper) {
+  const out = []; let power = false;
+  for (const raw of String(text || '').replace(/\s+/g, ' ').trim().split(' ')) {
+    if (!raw) continue;
+    const opens = raw.startsWith('*'), closes = /\*[.,!?…:;"'”)]*$/.test(raw) && !(opens && raw === '*');
+    if (opens) power = true;
+    let w = raw.replace(/\*/g, '');
+    if (upper) w = w.toUpperCase();
+    if (w) out.push({ w, power });
+    if (closes) power = false;
+  }
+  return out;
+}
+const plain = (s) => String(s || '').replace(/\*/g, '');
+function layout(ctx, words, font, maxW) {
+  ctx.font = font;
+  const sp = ctx.measureText(' ').width, lines = []; let line = [], lw = 0;
+  for (const wd of words) {
+    const ww = ctx.measureText(wd.w).width;
+    if (line.length && lw + sp + ww > maxW) { lines.push({ words: line, width: lw }); line = []; lw = 0; }
+    lw += (line.length ? sp : 0) + ww; line.push({ ...wd, width: ww });
+  }
+  if (line.length) lines.push({ words: line, width: lw });
+  return { lines, sp };
+}
+function fit(ctx, words, fam, weight, maxW, maxLines, size, min) {
+  for (let s = size; s >= min; s -= 4) {
+    const L = layout(ctx, words, `${weight} ${s}px ${fam}`, maxW);
+    if (L.lines.length <= maxLines && L.lines.every((l) => l.width <= maxW)) return { ...L, size: s };
+  }
+  const L = layout(ctx, words, `${weight} ${min}px ${fam}`, maxW); return { ...L, size: min };
+}
+/* draws rich text; anim(i) → {a, dy, s} per word index (optional) */
+function drawText(ctx, R, L, x, y, opt = {}) {
+  const { align = 'center', color = R.th.text, power = R.th.power, lh = 1.08, anim, fam = R.th.head[0], weight = R.th.head[1], underline = false } = opt;
+  const size = L.size, lineH = size * lh; let idx = 0;
+  ctx.textBaseline = 'alphabetic';
+  L.lines.forEach((ln, li) => {
+    let cx = align === 'center' ? x - ln.width / 2 : x;
+    const by = y + li * lineH + size * 0.8;
+    for (const wd of ln.words) {
+      const A = anim ? anim(idx) : { a: 1, dy: 0, s: 1 };
+      if (A.a > 0.001) {
+        ctx.save(); ctx.globalAlpha *= A.a;
+        ctx.translate(cx + wd.width / 2, by + A.dy - size * 0.3); ctx.scale(A.s, A.s); ctx.translate(-(cx + wd.width / 2), -(by - size * 0.3));
+        ctx.font = `${weight} ${size}px ${fam}`; ctx.fillStyle = wd.power ? power : color;
+        if (wd.power && R.th.glow) { ctx.shadowColor = rgba(power, 0.6); ctx.shadowBlur = 30; }
+        ctx.fillText(wd.w, cx, by);
+        ctx.shadowBlur = 0;
+        if (wd.power && underline) { ctx.fillStyle = rgba(power, 0.85); const u = clamp(A.u ?? 1); rr(ctx, cx, by + size * 0.12, wd.width * u, Math.max(6, size * 0.07), 4); ctx.fill(); }
+        ctx.restore();
+      }
+      cx += wd.width + L.sp; idx++;
+    }
+  });
+  return L.lines.length * lineH;
+}
+
+/* ---------- shapes ---------- */
+function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function grad(ctx, cols, x, y, w, h) { const g = ctx.createLinearGradient(x, y, x + w, y + h); cols.forEach((c, i) => g.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), c)); return g; }
+function card(ctx, R, x, y, w, h, r) {
+  const c = cardStyle(R.th.card, R.th, r ?? R.th.radius);
+  if (c.solid) { ctx.fillStyle = c.solid; rr(ctx, x + 10, y + 10, w, h, c.r); ctx.fill(); }
+  if (c.sh) { ctx.shadowColor = c.sh[0]; ctx.shadowBlur = c.sh[1]; ctx.shadowOffsetY = c.sh[2]; }
+  ctx.fillStyle = c.fill; rr(ctx, x, y, w, h, c.r); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  if (c.stroke) { ctx.lineWidth = c.sw; ctx.strokeStyle = c.stroke; ctx.stroke(); }
+}
+const PATHS = {};
+function icon(ctx, name, cx, cy, size, color, sw = 2.3) {
+  const list = ICON_PATHS[name] || ICON_PATHS.sparkles;
+  const ps = PATHS[name] || (PATHS[name] = list.map((d) => new Path2D(d)));
+  ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(size / 24, size / 24);
+  ctx.lineWidth = sw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color;
+  ps.forEach((p) => ctx.stroke(p)); ctx.restore();
+}
+function badgeIcon(ctx, R, name, cx, cy, size, p = 1) {
+  if (p <= 0) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(p, p); ctx.rotate((1 - p) * -0.4);
+  if (R.th.glow) { ctx.shadowColor = rgba(R.th.accent, 0.7); ctx.shadowBlur = 50; } else { ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; }
+  ctx.fillStyle = grad(ctx, R.th.btn, -size / 2, -size / 2, size, size); rr(ctx, -size / 2, -size / 2, size, size, size * 0.3); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  icon(ctx, name, 0, 0, size * 0.5, R.th.btnText, 2.4); ctx.restore();
+}
+function pill(ctx, R, text, cx, y, o = {}) {
+  const fs = o.size || 30, fam = o.fam || INTER;
+  ctx.font = `700 ${fs}px ${fam}`;
+  const label = o.upper === false ? text : text.toUpperCase();
+  const tw = ctx.measureText(label).width + (o.icon ? fs * 1.3 : 0), w = tw + fs * 1.6, h = fs * 2;
+  const x = o.left ? cx : cx - w / 2;
+  ctx.fillStyle = o.bg || (R.th.dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.06)'); rr(ctx, x, y, w, h, h / 2); ctx.fill();
+  if (o.border) { ctx.strokeStyle = o.border; ctx.lineWidth = 2; ctx.stroke(); }
+  let tx = x + fs * 0.8;
+  if (o.icon) { icon(ctx, o.icon, tx + fs * 0.45, y + h / 2, fs * 0.95, o.color || R.th.sub, 2.6); tx += fs * 1.3; }
+  ctx.fillStyle = o.color || R.th.sub; ctx.textBaseline = 'middle'; ctx.fillText(label, tx, y + h / 2 + 1); ctx.textBaseline = 'alphabetic';
+  return { w, h };
+}
+
+/* ---------- timeline ---------- */
+const MIN = { 'hook-slam': 2.4, 'problem-callout': 3, 'feature-cards': 3, 'mockup-showcase': 3.2, 'offer-price-reveal': 3.6, 'steps-timeline': 3, 'cta-outro': 4 };
+const words = (s) => plain(s).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+function autoSec(sc) {
+  if (sc.duration) return +sc.duration;
+  let m = MIN[sc.type] || 3;
+  if (sc.type === 'feature-cards') m = 1.6 + (sc.items || []).length * 0.55;
+  if (sc.type === 'steps-timeline') m = 1.6 + (sc.steps || []).length * 0.75;
+  return Math.min(8, Math.max(m, words(sc.say).length * 0.34 + 0.7));
+}
+function buildTimeline(cfg, voiceSec) {
+  const fps = cfg.fps || 30, ov = Math.round(fps * 0.4);
+  let secs = cfg.scenes.map(autoSec);
+  if (voiceSec) { // stretch / squeeze scenes so the reel ends just after the voice
+    const spoken = cfg.scenes.map((s) => Math.max(1, words(s.narration || s.say).length));
+    const tot = spoken.reduce((a, b) => a + b, 0), target = voiceSec + 0.35 + 0.9;
+    secs = spoken.map((n, i) => Math.max(i === 0 ? 1.6 : 2, (n / tot) * target));
+    const sum = secs.reduce((a, b) => a + b, 0); secs = secs.map((s) => (s * target) / sum);
+  }
+  let t = 0;
+  const scenes = secs.map((s) => { const d = Math.round(s * fps); const r = { start: t, end: t + d }; t += d; return r; });
+  const lines = [];
+  cfg.scenes.forEach((sc, i) => {
+    const ws = richWords(sc.say, false); if (!ws.length) return;
+    const a = scenes[i].start + Math.round(fps * 0.18), b = scenes[i].end - Math.round(fps * 0.22);
+    const wt = ws.map((w) => w.w.length + 2.5), sum = wt.reduce((x, y) => x + y, 0);
+    let cur = a, line = [];
+    const flush = () => { if (line.length) lines.push({ start: line[0].start, end: line[line.length - 1].end, words: line }); line = []; };
+    ws.forEach((w, k) => {
+      const len = ((b - a) * wt[k]) / sum, cw = { ...w, start: Math.round(cur), end: Math.round(cur + len) }; cur += len;
+      const chars = line.reduce((n, x) => n + x.w.length + 1, 0) + w.w.length;
+      if (line.length >= 3 || (line.length && chars > 18)) flush();
+      line.push(cw); if (/[.,!?…]$/.test(w.w)) flush();
+    });
+    flush();
+  });
+  return { fps, ov, total: t, scenes, lines };
+}
+
+/* ---------- prepare a reel ---------- */
+function prepare(cfg, opts = {}) {
+  if (!cfg || !Array.isArray(cfg.scenes) || !cfg.scenes.length) throw new Error('JSON mein "scenes" list nahi mili.');
+  const slug = String(cfg.slug || cfg.title || 'reel').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'reel';
+  const seed = hash(slug) + (opts.shuffle || 0) * 7919;
+  const rnd = rng(seed);
+  const tid = THEMES[cfg.theme] ? cfg.theme : THEME_IDS[seed % THEME_IDS.length];
+  const th = applyStyle(THEMES[tid], cfg.style, rnd);
+  if (opts.shuffle) { th.motion = cfg.style?.motion && MOTIONS[cfg.style.motion] ? cfg.style.motion : Object.keys(MOTIONS)[Math.floor(rnd() * 4)]; }
+  const bg = th.bgs.length === 1 ? th.bgs[0] : th.bgs[Math.floor(rnd() * th.bgs.length)];
+  const M = MOTIONS[th.motion];
+  const trOff = Math.floor(rnd() * 3);
+  const trs = cfg.scenes.map((s, i) => s.transition || cfg.transition || M.tr[(i + trOff) % M.tr.length]);
+  const tl = buildTimeline(cfg, opts.voiceSec);
+  const orbs = th.orbs.map((c, i) => ({ c, x: 0.15 + rnd() * 0.7, y: 0.12 + rnd() * 0.76, r: 420 + rnd() * 320, sp: 0.15 + rnd() * 0.25, ph: rnd() * 6.28 }));
+  const parts = Array.from({ length: 26 }, () => ({ x: rnd() * W, y: rnd() * H, r: 2 + rnd() * 5, sp: 8 + rnd() * 26, ph: rnd() * 6.28, c: th.orbs[Math.floor(rnd() * th.orbs.length)] }));
+  const bokeh = Array.from({ length: 14 }, () => ({ x: rnd() * W, y: rnd() * H, r: 40 + rnd() * 120, sp: 6 + rnd() * 16, ph: rnd() * 6.28, c: th.orbs[Math.floor(rnd() * th.orbs.length)] }));
+  const hookAlign = rnd() > 0.6 ? 'left' : 'center';
+  return { cfg: { ...cfg, slug }, slug, tid, th, M, bg, trs, tl, orbs, parts, bokeh, hookAlign, rnd };
+}
+
+/* ---------- background ---------- */
+function drawBg(ctx, R, f) {
+  const th = R.th, t = f / R.tl.fps;
+  let g;
+  if (th.radial) { g = ctx.createRadialGradient(W * 0.5, H * 0.05, 0, W * 0.5, H * 0.4, H * 1.05); } else g = ctx.createLinearGradient(0, 0, W * 0.25, H);
+  th.bg.forEach((c, i) => g.addColorStop(th.bg.length === 1 ? 0 : i / (th.bg.length - 1), c));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const A = th.orbA ?? 0.2, aM = th.dark ? 1 : 0.85;
+  const blob = (x, y, r, c, a) => { const gg = ctx.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, rgba(c, a)); gg.addColorStop(0.45, rgba(c, a * 0.45)); gg.addColorStop(1, rgba(c, 0)); ctx.fillStyle = gg; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  if (R.bg === 'orbs' || R.bg === 'mesh') {
+    const k = R.bg === 'mesh' ? 1.7 : 1;
+    R.orbs.forEach((o) => blob(o.x * W + Math.sin(t * o.sp + o.ph) * 120, o.y * H + Math.cos(t * o.sp * 0.8 + o.ph) * 160, o.r * k, o.c, A * (R.bg === 'mesh' ? 1.35 : 1) * aM));
+  }
+  if (R.bg === 'rays') {
+    blob(W * 0.5, -60, 900, th.accent, A * 1.1);
+    ctx.save(); ctx.translate(W / 2, -120); ctx.rotate(t * 0.05);
+    for (let i = 0; i < 14; i++) { ctx.rotate((Math.PI * 2) / 14); ctx.fillStyle = rgba(i % 2 ? th.accent : th.accent2.startsWith('#') ? th.accent2 : th.accent, A * 0.35); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-90, 2400); ctx.lineTo(90, 2400); ctx.fill(); }
+    ctx.restore();
+  }
+  if (R.bg === 'waves') {
+    R.orbs.forEach((o, i) => {
+      ctx.fillStyle = rgba(o.c, A * 0.55 * aM); ctx.beginPath(); const base = H * (0.7 + i * 0.08);
+      ctx.moveTo(0, H); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, base + Math.sin(x / (180 + i * 40) + t * (0.8 + i * 0.3) + o.ph) * (40 + i * 10));
+      ctx.lineTo(W, H); ctx.fill();
+    });
+    blob(W * 0.8, H * 0.15, 520, th.accent, A * 0.8);
+  }
+  if (R.bg === 'bokeh') R.bokeh.forEach((b) => { const y = (b.y - t * b.sp * 6 + H * 2) % (H + 300) - 150; blob(b.x + Math.sin(t * 0.5 + b.ph) * 30, y, b.r, b.c, A * 1.3 * aM); });
+  if (R.bg === 'aurora') {
+    R.orbs.forEach((o, i) => {
+      ctx.save(); ctx.globalAlpha = A * 1.4 * aM; ctx.fillStyle = grad(ctx, [rgba(o.c, 0), rgba(o.c, 0.9), rgba(o.c, 0)], 0, 0, 0, 500);
+      ctx.beginPath(); const y0 = H * (0.12 + i * 0.13);
+      ctx.moveTo(0, y0); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, y0 + Math.sin(x / 260 + t * 0.6 + o.ph) * 90);
+      for (let x = W; x >= 0; x -= 30) ctx.lineTo(x, y0 + 260 + Math.sin(x / 200 + t * 0.5 + o.ph) * 70);
+      ctx.translate(0, y0 - 100); ctx.fill(); ctx.restore();
+    });
+  }
+  if (R.bg === 'grid') {
+    blob(W * 0.5, H * 0.35, 800, th.accent, A * 0.9 * aM);
+    ctx.save(); ctx.strokeStyle = rgba(th.accent, th.dark ? 0.22 : 0.16); ctx.lineWidth = 2;
+    const hz = H * 0.66, off = (t * 60) % 80;
+    for (let i = 0; i < 22; i++) { const y = hz + ((i * 80 + off) ** 1.35) / 9; if (y > H) break; ctx.globalAlpha = clamp((y - hz) / 400); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.globalAlpha = 1; for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(W / 2 + i * 22, hz); ctx.lineTo(W / 2 + i * 260, H); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (th.pattern === 'dots') { ctx.fillStyle = th.dark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'; for (let y = 20; y < H; y += 44) for (let x = 20; x < W; x += 44) ctx.fillRect(x, y, 3, 3); }
+  if (th.pattern === 'lines' && R.bg !== 'grid') { ctx.strokeStyle = th.dark ? 'rgba(255,255,255,0.045)' : 'rgba(15,23,42,0.05)'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let x = 0; x < W; x += 90) { ctx.moveTo(x, 0); ctx.lineTo(x, H); } for (let y = 0; y < H; y += 90) { ctx.moveTo(0, y); ctx.lineTo(W, y); } ctx.stroke(); }
+  R.parts.forEach((p) => {
+    const y = (p.y - t * p.sp + H * 4) % H, tw = 0.5 + 0.5 * Math.sin(t * 2 + p.ph);
+    ctx.fillStyle = rgba(p.c, (th.dark ? 0.55 : 0.3) * tw); ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, 6.283); ctx.fill();
+  });
+}
+
+/* ---------- scenes ---------- */
+// scene clock helpers: lt = seconds since scene start
+function mk(R, lt) {
+  const M = R.M;
+  const pop = (delay = 0, dur = M.dur) => clamp(M.ease(clamp((lt - delay) / dur)), -0.2, 1.3);
+  const lin = (delay = 0, dur = 0.5) => clamp((lt - delay) / dur);
+  const wordAnim = (base, step = M.stagger) => (i) => { const p = pop(base + i * step); return { a: clamp(p * 1.4), dy: (1 - p) * 60, s: 0.85 + 0.15 * p, u: lin(base + i * step + 0.3, 0.35) }; };
+  return { pop, lin, wordAnim };
+}
+const SCENES = {
+  'hook-slam'(ctx, R, s, lt) {
+    const { pop, wordAnim } = mk(R, lt), left = R.hookAlign === 'left';
+    const x = left ? SAFE.left + 10 : CX, mw = CW - 20;
+    const L = fit(ctx, richWords(s.text, R.th.head[2]), R.th.head[0], R.th.head[1], mw, 4, 132, 64);
+    const th = L.lines.length * L.size * 1.08;
+    let y = 790 - th / 2 + 60;
+    const punch = 1 + R.M.punch * Math.max(0, Math.sin(clamp((lt - 0.35) / 0.4) * Math.PI));
+    if (s.icon || !s.kicker) badgeIcon(ctx, R, s.icon || 'zap', left ? x + 75 : x, y - 230, 150, pop(0.05));
+    if (s.kicker) { const p = pop(0.2); ctx.save(); ctx.globalAlpha = clamp(p); ctx.translate(0, (1 - p) * 30); pill(ctx, R, plain(s.kicker), x, y - 120, { left, size: 30 }); ctx.restore(); }
+    ctx.save(); ctx.translate(x, y + th / 2); ctx.scale(punch, punch); ctx.translate(-x, -(y + th / 2));
+    drawText(ctx, R, L, x, y, { align: left ? 'left' : 'center', anim: wordAnim(0.28), underline: true });
+    ctx.restore();
+  },
+  'problem-callout'(ctx, R, s, lt) {
+    const { pop, lin, wordAnim } = mk(R, lt), th = R.th;
+    let y = 400;
+    const p0 = pop(0); ctx.save(); ctx.globalAlpha = clamp(p0); pill(ctx, R, 'Reality check', CX, y, { icon: 'flame', color: th.danger, bg: rgba(th.danger, 0.12), size: 28 }); ctx.restore();
+    y += 100;
+    const L = fit(ctx, richWords(s.title, th.head[2]), th.head[0], th.head[1], CW, 3, 84, 52);
+    y += drawText(ctx, R, L, CX, y, { anim: wordAnim(0.12) }) + 50;
+    const box = (txt, ok, delay) => {
+      const p = pop(delay); if (p <= 0) return;
+      const fs = 40, Lb = layout(ctx, richWords(txt, false), `600 ${fs}px ${INTER}`, CW - 190);
+      const h = Math.max(130, Lb.lines.length * fs * 1.25 + 70);
+      ctx.save(); ctx.globalAlpha = clamp(p); ctx.translate((1 - p) * (ok ? 120 : -120), 0);
+      card(ctx, R, SAFE.left, y, CW, h, Math.min(th.radius, 36));
+      const c = ok ? th.success : th.danger;
+      ctx.fillStyle = rgba(c, 0.14); rr(ctx, SAFE.left + 30, y + h / 2 - 34, 68, 68, 20); ctx.fill();
+      icon(ctx, ok ? 'check' : 'x', SAFE.left + 64, y + h / 2, 40, c, 3);
+      Lb.size = fs; drawText(ctx, R, Lb, SAFE.left + 125, y + h / 2 - (Lb.lines.length * fs * 1.25) / 2, { align: 'left', fam: INTER, weight: 600, lh: 1.25, color: ok ? th.text : th.sub, power: th.power });
+      if (!ok) { const k = lin(delay + 0.45, 0.4); ctx.strokeStyle = th.danger; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); const lw = Math.min(Lb.lines[0].width, CW - 190); ctx.moveTo(SAFE.left + 120, y + h / 2 + 2); ctx.lineTo(SAFE.left + 120 + lw * k, y + h / 2 - 2); ctx.stroke(); }
+      ctx.restore(); y += h + 28;
+    };
+    if (s.myth) box(s.myth, false, 0.45);
+    if (s.truth) box(s.truth, true, s.myth ? 1.1 : 0.45);
+    if (s.stat) {
+      const p = pop(0.5), v = Number(s.stat.value) || 0, cur = v * EASE.cubic(lin(0.5, 1.2));
+      ctx.save(); ctx.globalAlpha = clamp(p);
+      const str = `${s.stat.prefix || ''}${Number.isInteger(v) ? Math.round(cur).toLocaleString('en-IN') : cur.toFixed(1)}${s.stat.suffix || ''}`;
+      ctx.font = `800 190px ${th.head[0]}`; ctx.textAlign = 'center'; ctx.fillStyle = grad(ctx, th.btn, CX - 300, y, 600, 200);
+      if (th.glow) { ctx.shadowColor = rgba(th.accent, 0.6); ctx.shadowBlur = 50; }
+      ctx.fillText(str, CX, y + 190); ctx.shadowBlur = 0;
+      ctx.font = `600 40px ${INTER}`; ctx.fillStyle = th.sub; ctx.fillText(plain(s.stat.label), CX, y + 260); ctx.textAlign = 'left'; ctx.restore();
+    }
+  },
+  'feature-cards'(ctx, R, s, lt) {
+    const { pop, wordAnim } = mk(R, lt), th = R.th, items = (s.items || []).slice(0, 6);
+    let y = 360;
+    const L = fit(ctx, richWords(s.title, th.head[2]), th.head[0], th.head[1], CW, 2, 84, 52);
+    y += drawText(ctx, R, L, CX, y, { anim: wordAnim(0) }) + 50;
+    const lay = s.layout || (items.length <= 3 ? 'list' : 'bento');
+    if (lay === 'pills') {
+      let x = SAFE.left, row = 0; const rows = [[]];
+      ctx.font = `700 40px ${INTER}`;
+      items.forEach((it) => { const w = ctx.measureText(plain(it.title)).width + 130; if (x + w > SAFE.left + CW) { rows.push([]); x = SAFE.left; } rows[rows.length - 1].push({ it, w }); x += w + 20; });
+      rows.forEach((r, ri) => {
+        const tw = r.reduce((a, b) => a + b.w, 0) + (r.length - 1) * 20; let xx = CX - tw / 2;
+        r.forEach(({ it, w }, k) => {
+          const p = pop(0.3 + (row + k) * R.M.stagger * 1.4); ctx.save(); ctx.globalAlpha = clamp(p); ctx.translate(xx + w / 2, y + 50); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p); ctx.translate(-(xx + w / 2), -(y + 50));
+          card(ctx, R, xx, y, w, 100, 50); icon(ctx, it.icon || 'check', xx + 52, y + 50, 40, th.accent, 2.6);
+          ctx.font = `700 40px ${INTER}`; ctx.fillStyle = th.text; ctx.textBaseline = 'middle'; ctx.fillText(plain(it.title), xx + 88, y + 52); ctx.textBaseline = 'alphabetic'; ctx.restore(); xx += w + 20;
+        });
+        row += r.length; y += 124;
+      });
+      return;
+    }
+    const cells = [];
+    if (lay === 'list') { const h = Math.min(170, (1180 - y) / items.length - 22); items.forEach((it, i) => cells.push({ it, x: SAFE.left, y: y + i * (h + 22), w: CW, h, row: true })); }
+    else { // bento: first wide, rest 2 per row
+      const gap = 22, hw = (CW - gap) / 2, h = items.length > 4 ? 200 : 230; let yy = y;
+      items.forEach((it, i) => {
+        if (i === 0 && items.length % 2 === 1) { cells.push({ it, x: SAFE.left, y: yy, w: CW, h, row: true }); yy += h + gap; return; }
+        const k = items.length % 2 === 1 ? i - 1 : i; cells.push({ it, x: SAFE.left + (k % 2) * (hw + gap), y: yy, w: hw, h }); if (k % 2) yy += h + gap;
+      });
+    }
+    cells.forEach((c, i) => {
+      const p = pop(0.3 + i * R.M.stagger * 1.6); if (p <= 0) return;
+      ctx.save(); ctx.globalAlpha = clamp(p); ctx.translate(0, (1 - p) * 90);
+      card(ctx, R, c.x, c.y, c.w, c.h, Math.min(th.radius, 40));
+      const ic = 76, ix = c.x + 30, iy = c.row ? c.y + c.h / 2 - ic / 2 : c.y + 30;
+      ctx.fillStyle = rgba(th.accent, 0.14); rr(ctx, ix, iy, ic, ic, 22); ctx.fill(); icon(ctx, c.it.icon || 'sparkles', ix + ic / 2, iy + ic / 2, 42, th.accent, 2.5);
+      const tx = c.row ? ix + ic + 28 : ix, maxW = c.row ? c.w - (tx - c.x) - 30 : c.w - 60;
+      const T = fit(ctx, richWords(c.it.title, false), th.head[0], 800, maxW, 1, 44, 28);
+      const ty = c.row ? c.y + c.h / 2 - (c.it.text ? 44 : 22) : iy + ic + 22;
+      drawText(ctx, R, T, tx, ty, { align: 'left', weight: 800 });
+      if (c.it.text) { const D = fit(ctx, richWords(c.it.text, false), INTER, 500, maxW, c.row ? 1 : 2, 30, 22); drawText(ctx, R, D, tx, ty + T.size + 12, { align: 'left', fam: INTER, weight: 500, color: th.sub, lh: 1.2 }); }
+      ctx.restore();
+    });
+  },
+  'mockup-showcase'(ctx, R, s, lt) {
+    const { pop, lin, wordAnim } = mk(R, lt), th = R.th, laptop = s.device === 'laptop';
+    let y = 330;
+    const L = fit(ctx, richWords(s.title, th.head[2]), th.head[0], th.head[1], CW, 2, 76, 48);
+    y += drawText(ctx, R, L, CX, y, { anim: wordAnim(0) }) + 18;
+    if (s.subtitle) { const S = fit(ctx, richWords(s.subtitle, false), INTER, 500, CW, 2, 36, 26); y += drawText(ctx, R, S, CX, y, { fam: INTER, weight: 500, color: th.sub, lh: 1.25, anim: wordAnim(0.2, 0.03) }); }
+    y += 40;
+    const p = pop(0.25, R.M.dur * 1.3), float = Math.sin(lt * 1.6) * 10;
+    const Wd = laptop ? 820 : 400, Hd = laptop ? 520 : Math.min(800, 1260 - y);
+    const x = CX - Wd / 2, yy = y + (1 - p) * 300 + float;
+    ctx.save(); ctx.globalAlpha = clamp(p * 1.5);
+    ctx.shadowColor = th.glow ? rgba(th.accent, 0.45) : 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 40;
+    ctx.fillStyle = '#0B0B0F'; rr(ctx, x, yy, Wd, Hd, laptop ? 26 : 64); ctx.fill(); ctx.shadowColor = 'transparent';
+    const pad = laptop ? 18 : 16, sx = x + pad, sy = yy + pad, sw = Wd - 2 * pad, sh = Hd - 2 * pad;
+    ctx.save(); rr(ctx, sx, sy, sw, sh, laptop ? 12 : 50); ctx.clip();
+    ctx.fillStyle = th.dark ? '#0B0F1A' : '#F8FAFC'; ctx.fillRect(sx, sy, sw, sh);
+    const sc = s.screen || {}, ink = th.dark ? '#FFFFFF' : '#0F172A', cardBg = th.dark ? '#161C2C' : '#FFFFFF';
+    let cy = sy + (laptop ? 34 : 70);
+    ctx.font = `800 ${laptop ? 30 : 32}px ${INTER}`; ctx.fillStyle = ink; ctx.fillText(plain(sc.appName || s.title).slice(0, 22), sx + 26, cy + 20); cy += 50;
+    const mets = (sc.metrics || []).slice(0, 2);
+    if (mets.length) {
+      const mw = (sw - 52 - 14 * (mets.length - 1)) / mets.length;
+      mets.forEach((m, i) => {
+        const q = pop(0.55 + i * 0.15); ctx.save(); ctx.globalAlpha = clamp(q); ctx.translate(0, (1 - q) * 30);
+        const mx = sx + 26 + i * (mw + 14);
+        ctx.fillStyle = i === 0 ? grad(ctx, th.btn, mx, cy, mw, 110) : cardBg; rr(ctx, mx, cy, mw, 110, 20); ctx.fill();
+        ctx.fillStyle = i === 0 ? th.btnText : ink; ctx.font = `800 40px ${INTER}`; ctx.fillText(plain(m.value).slice(0, 10), mx + 18, cy + 56);
+        ctx.globalAlpha *= 0.75; ctx.font = `600 22px ${INTER}`; ctx.fillText(plain(m.label).slice(0, 16), mx + 18, cy + 92); ctx.restore();
+      });
+      cy += 130;
+    }
+    const chH = laptop ? 140 : 170; ctx.fillStyle = cardBg; rr(ctx, sx + 26, cy, sw - 52, chH, 20); ctx.fill();
+    const bars = 7, bw = (sw - 52 - 40) / bars;
+    for (let i = 0; i < bars; i++) { const hgt = (0.3 + 0.7 * ((i * 37) % 10) / 10) * (chH - 40) * EASE.cubic(lin(0.7 + i * 0.06, 0.6)); ctx.fillStyle = i === bars - 1 ? th.accent : rgba(th.accent, 0.35); rr(ctx, sx + 46 + i * bw, cy + chH - 20 - hgt, bw - 12, hgt, 8); ctx.fill(); }
+    cy += chH + 18;
+    (sc.rows || []).slice(0, 4).forEach((r, i) => {
+      const q = pop(0.9 + i * 0.12); if (q <= 0 || cy + 64 > sy + sh) return;
+      ctx.save(); ctx.globalAlpha = clamp(q); ctx.translate((1 - q) * 80, 0);
+      ctx.fillStyle = cardBg; rr(ctx, sx + 26, cy, sw - 52, 62, 16); ctx.fill();
+      icon(ctx, 'check', sx + 56, cy + 31, 26, th.success, 3);
+      ctx.font = `600 ${laptop ? 22 : 21}px ${INTER}`; ctx.fillStyle = th.dark ? '#E2E8F0' : '#334155'; ctx.fillText(plain(r).slice(0, 30), sx + 82, cy + 39); ctx.restore(); cy += 74;
+    });
+    ctx.restore();
+    if (!laptop) { ctx.fillStyle = '#000'; rr(ctx, CX - 60, yy + 26, 120, 34, 17); ctx.fill(); }
+    else { ctx.fillStyle = '#1F2028'; rr(ctx, x - 50, yy + Hd, Wd + 100, 26, 12); ctx.fill(); }
+    ctx.restore();
+  },
+  'offer-price-reveal'(ctx, R, s, lt) {
+    const { pop, lin } = mk(R, lt), th = R.th;
+    let y = 420;
+    if (s.label) { const p = pop(0); ctx.save(); ctx.globalAlpha = clamp(p); pill(ctx, R, plain(s.label), CX, y, { icon: 'gift', color: th.accent, bg: rgba(th.accent, 0.13), size: 30 }); ctx.restore(); y += 110; }
+    if (s.oldPrice) {
+      const p = pop(0.15); ctx.save(); ctx.globalAlpha = clamp(p) * 0.75; ctx.font = `800 96px ${th.head[0]}`; ctx.textAlign = 'center'; ctx.fillStyle = th.sub;
+      const ow = ctx.measureText(plain(s.oldPrice)).width; ctx.fillText(plain(s.oldPrice), CX, y + 90);
+      const k = lin(0.55, 0.35); ctx.strokeStyle = th.danger; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(CX - ow / 2 - 10, y + 62); ctx.lineTo(CX - ow / 2 - 10 + (ow + 20) * k, y + 50); ctx.stroke(); ctx.restore(); ctx.textAlign = 'left'; y += 140;
+    }
+    const p = pop(0.75, R.M.dur * 1.2); if (p > 0) {
+      const ch = 330; ctx.save(); ctx.globalAlpha = clamp(p * 1.4); ctx.translate(CX, y + ch / 2); ctx.scale(0.5 + 0.5 * p, 0.5 + 0.5 * p); ctx.translate(-CX, -(y + ch / 2));
+      card(ctx, R, SAFE.left + 30, y, CW - 60, ch, th.radius);
+      ctx.save(); rr(ctx, SAFE.left + 30, y, CW - 60, ch, th.radius); ctx.clip(); const sh = lin(1.3, 0.9); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.translate(SAFE.left - 200 + sh * (CW + 400), y); ctx.rotate(0.35); ctx.fillRect(0, -200, 70, 800); ctx.restore();
+      const L = fit(ctx, [{ w: plain(s.newPrice), power: false }], th.head[0], 800, CW - 160, 1, 220, 90);
+      ctx.font = `800 ${L.size}px ${th.head[0]}`; ctx.textAlign = 'center'; ctx.fillStyle = grad(ctx, th.btn, CX - 300, y, 600, ch);
+      if (th.glow) { ctx.shadowColor = rgba(th.accent, 0.65); ctx.shadowBlur = 60; }
+      ctx.fillText(plain(s.newPrice), CX, y + ch / 2 + L.size * 0.36); ctx.shadowBlur = 0; ctx.textAlign = 'left';
+      if (s.badge) { const b = pop(1.2); ctx.save(); ctx.translate(SAFE.left + CW - 70, y - 10); ctx.rotate(0.22 - (1 - b)); ctx.scale(b, b); ctx.fillStyle = th.danger; ctx.beginPath(); ctx.arc(0, 0, 92, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; const bt = plain(s.badge).split(' '); ctx.font = `900 ${bt.join(' ').length > 7 ? 30 : 38}px ${INTER}`; bt.slice(0, 2).forEach((w, i, a) => ctx.fillText(w, 0, 12 + (i - (a.length - 1) / 2) * 38)); ctx.restore(); }
+      ctx.restore(); y += ch + 40;
+    }
+    if (s.note) { const q = pop(1.4); ctx.save(); ctx.globalAlpha = clamp(q); const L = fit(ctx, richWords(s.note, false), INTER, 600, CW, 2, 42, 30); drawText(ctx, R, L, CX, y, { fam: INTER, weight: 600, color: th.text }); ctx.restore(); y += 100; }
+    if (s.urgency) { const q = pop(1.7), pulse = 1 + 0.04 * Math.sin(lt * 7); ctx.save(); ctx.globalAlpha = clamp(q); ctx.translate(CX, y + 30); ctx.scale(pulse, pulse); ctx.translate(-CX, -(y + 30)); pill(ctx, R, plain(s.urgency), CX, y, { icon: 'clock', color: th.danger, bg: rgba(th.danger, 0.12), size: 30 }); ctx.restore(); }
+  },
+  'steps-timeline'(ctx, R, s, lt) {
+    const { pop, lin, wordAnim } = mk(R, lt), th = R.th, steps = (s.steps || []).slice(0, 4);
+    let y = 380;
+    const L = fit(ctx, richWords(s.title, th.head[2]), th.head[0], th.head[1], CW, 2, 84, 52);
+    y += drawText(ctx, R, L, CX, y, { anim: wordAnim(0) }) + 60;
+    const gap = 36, h = Math.min(190, (1250 - y - gap * (steps.length - 1)) / steps.length), lx = SAFE.left + 46;
+    ctx.strokeStyle = rgba(th.accent, 0.35); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, y + h / 2); ctx.lineTo(lx, y + h / 2 + (steps.length - 1) * (h + gap) * EASE.cubic(lin(0.3, steps.length * 0.6))); ctx.stroke();
+    steps.forEach((st, i) => {
+      const p = pop(0.35 + i * 0.55); if (p <= 0) return; const yy = y + i * (h + gap);
+      ctx.save(); ctx.globalAlpha = clamp(p);
+      ctx.save(); ctx.translate(lx, yy + h / 2); ctx.scale(p, p); if (th.glow) { ctx.shadowColor = rgba(th.accent, 0.7); ctx.shadowBlur = 30; }
+      ctx.fillStyle = grad(ctx, th.btn, -44, -44, 88, 88); ctx.beginPath(); ctx.arc(0, 0, 44, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = th.btnText; ctx.font = `800 40px ${INTER}`; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), 0, 14); ctx.restore(); ctx.textAlign = 'left';
+      ctx.translate((1 - p) * 120, 0);
+      const cx = lx + 80; card(ctx, R, cx, yy, SAFE.left + CW - cx, h, Math.min(th.radius, 32));
+      const T = fit(ctx, richWords(st.title, false), th.head[0], 800, SAFE.left + CW - cx - 60, 1, 44, 28);
+      const ty = yy + h / 2 - (st.text ? T.size * 0.9 + 6 : T.size * 0.55);
+      drawText(ctx, R, T, cx + 32, ty, { align: 'left', weight: 800 });
+      if (st.text) { const D = fit(ctx, richWords(st.text, false), INTER, 500, SAFE.left + CW - cx - 64, 1, 30, 22); drawText(ctx, R, D, cx + 32, ty + T.size + 10, { align: 'left', fam: INTER, weight: 500, color: th.sub }); }
+      ctx.restore();
+    });
+  },
+  'cta-outro'(ctx, R, s, lt, f) {
+    const { pop, wordAnim } = mk(R, lt), th = R.th, b = R.cfg.brand || {};
+    let y = 340;
+    const name = b.name || '';
+    if (name) {
+      const p = pop(0); const ini = name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+      ctx.save(); ctx.translate(CX, y + 75); ctx.scale(p, p);
+      if (th.glow) { ctx.shadowColor = rgba(th.accent, 0.7); ctx.shadowBlur = 50; } else { ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; }
+      ctx.fillStyle = grad(ctx, th.btn, -75, -75, 150, 150); rr(ctx, -75, -75, 150, 150, 42); ctx.fill(); ctx.shadowColor = 'transparent';
+      ctx.fillStyle = th.btnText; ctx.font = `800 64px ${th.head[0]}`; ctx.textAlign = 'center'; ctx.fillText(ini, 0, 23); ctx.restore(); ctx.textAlign = 'left';
+      y += 190; ctx.save(); ctx.globalAlpha = clamp(pop(0.15)); ctx.font = `700 32px ${INTER}`; ctx.fillStyle = th.sub; ctx.textAlign = 'center'; ctx.letterSpacing = '6px'; ctx.fillText(name.toUpperCase(), CX, y + 20); ctx.letterSpacing = '0px'; ctx.textAlign = 'left'; ctx.restore(); y += 70;
+    } else y += 120;
+    const L = fit(ctx, richWords(s.headline, th.head[2]), th.head[0], th.head[1], CW, 3, 88, 52);
+    y += drawText(ctx, R, L, CX, y, { anim: wordAnim(0.25) }) + 50;
+    const cta = plain(s.cta || (s.keyword ? `Comment "${s.keyword}"` : 'Follow karo'));
+    const p = pop(0.6); if (p > 0) {
+      ctx.font = `800 46px ${INTER}`; const bw = Math.min(CW, ctx.measureText(cta).width + 160), bh = 112, pulse = 1 + 0.035 * Math.sin(lt * 6);
+      ctx.save(); ctx.globalAlpha = clamp(p); ctx.translate(CX, y + bh / 2); ctx.scale(p * pulse, p * pulse); ctx.translate(-CX, -(y + bh / 2));
+      ctx.shadowColor = th.glow ? rgba(th.accent, 0.7) : rgba(th.btn[0], 0.4); ctx.shadowBlur = 50; ctx.shadowOffsetY = 14;
+      ctx.fillStyle = grad(ctx, th.btn, CX - bw / 2, y, bw, bh); rr(ctx, CX - bw / 2, y, bw, bh, bh / 2); ctx.fill(); ctx.shadowColor = 'transparent';
+      ctx.fillStyle = th.btnText; ctx.textAlign = 'center'; ctx.fillText(cta, CX - 18, y + 72); icon(ctx, 'zap', CX + ctx.measureText(cta).width / 2 + 16, y + bh / 2, 40, th.btnText, 2.6); ctx.textAlign = 'left';
+      // tap hand
+      const tp = clamp((lt - 1.2) % 1.6 / 0.4); ctx.globalAlpha = clamp(p) * (1 - tp * 0.3); icon(ctx, 'target', CX + bw / 2 - 40, y + bh + 10 - 10 * Math.sin(tp * Math.PI), 46, th.text, 2.4);
+      ctx.restore(); y += bh + 46;
+    }
+    if (s.keyword) { ctx.save(); ctx.globalAlpha = clamp(pop(0.8)); ctx.font = `600 34px ${INTER}`; ctx.textAlign = 'center'; ctx.fillStyle = th.sub; ctx.fillText(`Comment "${plain(s.keyword)}" & get details`, CX, y + 10); ctx.textAlign = 'left'; ctx.restore(); y += 50; }
+    const rows = [[s.website || b.website, 'globe'], [(s.whatsapp || b.whatsapp) && `WhatsApp ${s.whatsapp || b.whatsapp}`, 'message'], [s.handle || b.handle, 'camera']].filter((r) => r[0]);
+    rows.forEach(([t, ic], i) => {
+      const q = pop(1 + i * 0.15); if (q <= 0) return; ctx.save(); ctx.globalAlpha = clamp(q); ctx.translate(0, (1 - q) * 40);
+      const w = 560, x = CX - w / 2; card(ctx, R, x, y, w, 76, 22); icon(ctx, ic, x + 40, y + 38, 32, th.accent, 2.4);
+      ctx.font = `600 30px ${MONO}`; ctx.fillStyle = th.text; ctx.textBaseline = 'middle'; ctx.fillText(plain(t).slice(0, 26), x + 76, y + 40); ctx.textBaseline = 'alphabetic'; ctx.restore(); y += 92;
+    });
+  },
+};
+
+/* ---------- overlays ---------- */
+function drawTop(ctx, R) {
+  const tb = R.cfg.topBar === false ? null : R.cfg.topBar || (R.cfg.brand?.website ? { text: R.cfg.brand.website } : null);
+  if (!tb) return; const th = R.th;
+  if (tb.text) pill(ctx, R, plain(tb.text), SAFE.left, 150, { left: true, upper: false, size: 26, fam: MONO, color: th.text, bg: th.dark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.75)' });
+  if (tb.badge) { ctx.font = `700 26px ${INTER}`; const w = ctx.measureText(plain(tb.badge).toUpperCase()).width + 42; pill(ctx, R, plain(tb.badge), W - SAFE.right - w, 150, { left: true, size: 26, color: th.btnText, bg: grad(ctx, th.btn, 0, 0, W, 0) }); }
+}
+function drawCaptions(ctx, R, f) {
+  const th = R.th, [style, bg, txt, act] = th.cap;
+  const ln = R.tl.lines.find((l) => f >= l.start - 2 && f <= l.end + 6); if (!ln) return;
+  const ap = clamp((f - ln.start + 2) / 5);
+  ctx.font = `800 60px ${th.head[0]}`;
+  const ws = ln.words.map((w) => ({ ...w, t: th.head[2] ? w.w.toUpperCase() : w.w })), gap = 22;
+  ws.forEach((w) => (w.width = ctx.measureText(w.t).width));
+  const tw = ws.reduce((a, b) => a + b.width, 0) + gap * (ws.length - 1), bw = tw + 64, bh = 100;
+  ctx.save(); ctx.globalAlpha = ap; ctx.translate(CX, CAP_Y); ctx.scale(0.85 + 0.15 * ap, 0.85 + 0.15 * ap); ctx.translate(-CX, -CAP_Y);
+  if (style !== 'bare') { ctx.fillStyle = bg; if (style === 'box') ctx.rotate(-0.012); rr(ctx, CX - bw / 2, CAP_Y - bh / 2, bw, bh, style === 'pill' ? bh / 2 : 16); ctx.fill(); if (style === 'box') ctx.rotate(0.012); }
+  let x = CX - tw / 2; ctx.textBaseline = 'middle';
+  ws.forEach((w) => {
+    const on = f >= w.start && f < w.end, said = f >= w.start, k = on ? 1.08 : 1;
+    ctx.save(); ctx.globalAlpha = ap * (said ? 1 : 0.5); ctx.translate(x + w.width / 2, CAP_Y + (on ? -3 : 0)); ctx.scale(k, k);
+    ctx.fillStyle = on || w.power ? act : txt;
+    if (style === 'bare') { ctx.shadowColor = th.dark ? '#000' : '#fff'; ctx.shadowBlur = 18; } else if (on && th.glow) { ctx.shadowColor = act; ctx.shadowBlur = 24; }
+    ctx.fillText(w.t, -w.width / 2, 4); ctx.restore(); x += w.width + gap;
+  });
+  ctx.textBaseline = 'alphabetic'; ctx.restore();
+}
+function drawProgress(ctx, R, f) {
+  const th = R.th, k = f / Math.max(1, R.tl.total - 1);
+  ctx.fillStyle = th.dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)'; ctx.fillRect(0, 0, W, 9);
+  ctx.fillStyle = grad(ctx, th.btn, 0, 0, W, 0); rr(ctx, 0, 0, W * k, 9, 4); ctx.fill();
+}
+
+/* ---------- one frame ---------- */
+function drawFrame(ctx, R, f, scale = 1) {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  drawBg(ctx, R, f);
+  const { scenes, ov, fps, total } = R.tl;
+  R.cfg.scenes.forEach((s, i) => {
+    const sc = scenes[i], first = i === 0, last = i === scenes.length - 1;
+    const from = first ? 0 : sc.start - ov, to = last ? total : sc.end + ov;
+    if (f < from || f >= to) return;
+    const inP = first ? 1 : clamp((f - from) / (2 * ov)), outP = last ? 0 : clamp((f - (sc.end - ov)) / (2 * ov));
+    const tr = R.trs[i], nextTr = R.trs[i + 1] || tr, e = EASE.cubic(inP), q = EASE.cubic(outP);
+    ctx.save();
+    if (tr === 'wipe' && inP < 1) { ctx.beginPath(); ctx.rect(0, 0, W * e, H); ctx.clip(); }
+    else if (tr === 'slide-up') ctx.translate(0, (1 - e) * 280);
+    else if (tr === 'slide-left') ctx.translate((1 - e) * 340, 0);
+    else if (tr === 'zoom') { ctx.translate(W / 2, H / 2); ctx.scale(0.82 + 0.18 * e, 0.82 + 0.18 * e); ctx.translate(-W / 2, -H / 2); }
+    else if (tr === 'blur-fade') { ctx.translate(W / 2, H / 2); ctx.scale(1.06 - 0.06 * e, 1.06 - 0.06 * e); ctx.translate(-W / 2, -H / 2); }
+    if (tr !== 'wipe' && tr !== 'none') ctx.globalAlpha = e;
+    if (q > 0) {
+      ctx.globalAlpha *= 1 - q;
+      if (nextTr === 'slide-up') ctx.translate(0, -q * 200); else if (nextTr === 'slide-left') ctx.translate(-q * 260, 0);
+      else if (nextTr === 'zoom') { ctx.translate(W / 2, H / 2); ctx.scale(1 + q * 0.12, 1 + q * 0.12); ctx.translate(-W / 2, -H / 2); }
+    }
+    try { (SCENES[s.type] || SCENES['hook-slam'])(ctx, R, s, (f - sc.start) / fps, f); } catch (err) { console.warn(s.type, err); }
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1;
+  drawTop(ctx, R);
+  const cur = R.tl.scenes.findIndex((sc) => f >= sc.start && f < sc.end);
+  if (R.cfg.captions !== false && R.cfg.scenes[cur]?.type !== 'cta-outro') drawCaptions(ctx, R, f); // CTA card already says it
+  if (R.cfg.progressBar !== false) drawProgress(ctx, R, f);
+}
+
+/* ===================== audio ===================== */
+async function decodeFile(file) {
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  try { return await ac.decodeAudioData(await file.arrayBuffer()); } finally { ac.close?.(); }
+}
+async function mixAudio(R, opt) {
+  const { voice, music, whoosh } = opt; if (!voice && !music && !whoosh) return null;
+  const sr = 48000, dur = R.tl.total / R.tl.fps, len = Math.ceil(dur * sr);
+  const oc = new OfflineAudioContext(2, len, sr);
+  if (voice) { const s = oc.createBufferSource(); s.buffer = voice; s.connect(oc.destination); s.start(0.35); }
+  if (music) {
+    const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = music; s.loop = true; g.gain.value = voice ? 0.12 : 0.4;
+    g.gain.setValueAtTime(g.gain.value, Math.max(0, dur - 1.2)); g.gain.linearRampToValueAtTime(0, dur); s.connect(g).connect(oc.destination); s.start(0);
+  }
+  if (whoosh) {
+    const nb = oc.createBuffer(1, sr * 0.6, sr), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    R.tl.scenes.slice(1).forEach((sc) => {
+      const t0 = Math.max(0, (sc.start - R.tl.ov) / R.tl.fps), s = oc.createBufferSource(), bp = oc.createBiquadFilter(), g = oc.createGain();
+      s.buffer = nb; bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(400, t0); bp.frequency.exponentialRampToValueAtTime(3200, t0 + 0.35);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(voice ? 0.1 : 0.16, t0 + 0.12); g.gain.linearRampToValueAtTime(0, t0 + 0.5);
+      s.connect(bp).connect(g).connect(oc.destination); s.start(t0); s.stop(t0 + 0.6);
+    });
+  }
+  return oc.startRendering();
+}
+
+/* ===================== export ===================== */
+async function pickVideo(w, h, fps) {
+  if (typeof VideoEncoder === 'undefined') return null;
+  const big = w * h > 2.2e6;
+  const list = big ? ['avc1.640034', 'avc1.640033', 'avc1.4d0033'] : fps > 30 ? ['avc1.64002a', 'avc1.4d002a'] : ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640029'];
+  for (const codec of list) {
+    const cfg = { codec, width: w, height: h, bitrate: big ? 30e6 : 10e6, framerate: fps, avc: { format: 'avc' } };
+    try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch {}
+  }
+  return null;
+}
+async function pickAudio() {
+  if (typeof AudioEncoder === 'undefined') return null;
+  for (const [codec, mux] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]) {
+    const cfg = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+    try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) return { cfg, mux }; } catch {}
+  }
+  return null;
+}
+async function canDo4K() { return !!(await pickVideo(2160, 3840, 30)); }
+
+async function exportWebCodecs(R, scale, audioBuf, onProgress, signal) {
+  const fps = R.tl.fps, w = W * scale, h = H * scale, total = R.tl.total;
+  const vcfg = await pickVideo(w, h, fps); if (!vcfg) return null;
+  const acfg = audioBuf ? await pickAudio() : null;
+  if (audioBuf && !acfg) return null; // let the recorder path keep the sound
+  const target = new Mp4Muxer.ArrayBufferTarget();
+  const muxer = new Mp4Muxer.Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: w, height: h, frameRate: fps }, ...(acfg ? { audio: { codec: acfg.mux, sampleRate: 48000, numberOfChannels: 2 } } : {}) });
+  let err = null;
+  const ve = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (err = e) });
+  ve.configure(vcfg);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d', { alpha: false });
+  for (let f = 0; f < total; f++) {
+    if (signal?.aborted) throw new Error('Cancelled');
+    if (err) throw err;
+    drawFrame(ctx, R, f, scale);
+    const vf = new VideoFrame(cv, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps) });
+    ve.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close();
+    while (ve.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 4));
+    if (f % 6 === 0) { onProgress(f / total * (acfg ? 0.92 : 0.98)); await new Promise((r) => setTimeout(r, 0)); }
+  }
+  await ve.flush(); ve.close();
+  if (acfg) {
+    const ae = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => (err = e) });
+    ae.configure(acfg.cfg);
+    const L = audioBuf.getChannelData(0), Rr = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : L, N = 4800;
+    for (let i = 0; i < L.length; i += N) {
+      const n = Math.min(N, L.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(Rr.subarray(i, i + n), n);
+      const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round((i / 48000) * 1e6), data: d });
+      ae.encode(ad); ad.close();
+    }
+    await ae.flush(); ae.close();
+  }
+  if (err) throw err;
+  muxer.finalize(); onProgress(1);
+  return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4', how: `H.264${acfg ? ' + ' + acfg.mux.toUpperCase() : ''}` };
+}
+
+async function exportRecorder(R, scale, audioBuf, onProgress, signal) { // real-time fallback (older iPhones)
+  const fps = R.tl.fps, cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale;
+  const ctx = cv.getContext('2d'); drawFrame(ctx, R, 0, scale);
+  const stream = cv.captureStream(fps);
+  let ac, src;
+  if (audioBuf) { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); const dst = ac.createMediaStreamDestination(); src = ac.createBufferSource(); src.buffer = audioBuf; src.connect(dst); dst.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); }
+  const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  const mime = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)); if (!mime) throw new Error('Is browser mein video banana support nahi hai. Chrome ya Safari try karo.');
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: scale > 1 ? 30e6 : 10e6 }), parts = [];
+  rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  const done = new Promise((r) => (rec.onstop = r));
+  rec.start(500); src?.start();
+  const t0 = performance.now(), total = R.tl.total;
+  await new Promise((res, rej) => {
+    const tick = () => {
+      if (signal?.aborted) { rec.stop(); return rej(new Error('Cancelled')); }
+      const f = Math.min(total - 1, Math.floor(((performance.now() - t0) / 1000) * fps));
+      drawFrame(ctx, R, f, scale); onProgress(f / total);
+      if (f >= total - 1) return setTimeout(res, 200);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  rec.stop(); await done; ac?.close();
+  const mp4 = mime.startsWith('video/mp4');
+  return { blob: new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' }), ext: mp4 ? 'mp4' : 'webm', how: 'live recording' };
+}
+
+/* ===================== ElevenLabs (works only where the browser may call it) ===================== */
+const EL_VOICES = { male: 'nPczCjzI2devNBz1zQrb', female: 'EXAVITQu4vr4xnAQ5Lt8' };
+const voiceScript = (cfg) => cfg.scenes.map((s) => plain(s.narration || s.say)).filter(Boolean).join('\n');
+async function elevenLabs(key, cfg, voiceIdIn) {
+  const v = cfg.voice || {}, id = (voiceIdIn || '').trim() || (v.voice && !EL_VOICES[v.voice] ? v.voice : EL_VOICES[v.voice] || EL_VOICES.male);
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(id)}?output_format=mp3_44100_128`, {
+    method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+    body: JSON.stringify({ text: voiceScript(cfg).replace(/\n/g, ' ... '), model_id: v.model || 'eleven_multilingual_v2', voice_settings: { stability: v.stability ?? 0.45, similarity_boost: v.similarity ?? 0.8, style: v.style ?? 0.3, use_speaker_boost: true, speed: v.speed ?? 1.05 } }),
+  });
+  if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 140)}`);
+  return new File([await r.blob()], 'voice.mp3', { type: 'audio/mpeg' });
+}
+
+/* ===================== JSON in ===================== */
+function parseReels(txt) {
+  let s = String(txt || '').trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+  const a = s.search(/[[{]/); if (a < 0) throw new Error('Koi JSON nahi mila. Claude ka poora jawab paste karo.');
+  const open = s[a], close = open === '[' ? ']' : '}', b = s.lastIndexOf(close);
+  s = s.slice(a, b + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1');
+  let v; try { v = JSON.parse(s); } catch (e) { throw new Error('JSON adhoora ya galat hai (' + e.message.slice(0, 60) + '). Claude se bolo: "only valid minified JSON again".'); }
+  if (v && Array.isArray(v.reels)) v = v.reels;
+  const list = Array.isArray(v) ? v : [v];
+  list.forEach((c, i) => { if (!c || !Array.isArray(c.scenes) || !c.scenes.length) throw new Error(`Reel ${i + 1} mein "scenes" nahi hai.`); });
+  return list;
+}
+
+/* ===================== the compact prompt ===================== */
+function buildPrompt({ topic, style, n, last }) {
+  const many = n > 1;
+  return `You write configs for my Reel Studio (9:16 Instagram reels). Reply with ONLY ${many ? 'a minified JSON array of ' + n + ' reels' : 'minified JSON'} — no prose, no code fence.
+Topic: ${topic || '<my topic>'}
+Look: ${style || 'you choose, to fit the topic'}${last ? `\nLast theme I used: ${last} (don't repeat it)` : ''}
+Language: Hinglish in Roman script (match my words if I wrote English).
+Reel: {"slug":"kebab-case","theme":T,"style":S,"brand":{"name","website"?,"whatsapp"?,"handle"?},"scenes":[5-6 scenes]}${many ? '\nEach reel: different theme, bg, motion, hook angle and scene order.' : ''}
+T: luxury-white-gold|apple-minimal|viral-dark-neon|bold-creator|festive-premium|saas-glass|sunset-pop|emerald-fintech (fit the topic)
+S: {"bg":"orbs|mesh|rays|waves|bokeh|grid|aurora","motion":"smooth|punchy|bouncy|snappy"} plus, only if I described a look: "background":["#hex","#hex"],"accent","accent2","highlight":"#hex","font":"bold|clean|tech|classic","cards":"glass|solid|outline|brutal","corners":"sharp|soft|round","glow":bool,"captions":"pill|box|bare"
+Scenes (first hook-slam, last cta-outro). Every scene has "say": caption 4-12 words, wrap 1 power word in *stars*.
+{"type":"hook-slam","kicker"?,"text"(3-7 words,≤48ch,1 *star*),"icon"}
+{"type":"problem-callout","title","myth"?,"truth"?,"stat"?:{"value":n,"prefix"?,"suffix"?,"label"}}
+{"type":"feature-cards","title","layout":"bento|list|pills","items":[2-6 {"icon","title"≤26,"text"?≤40}]}
+{"type":"mockup-showcase","title","subtitle"?,"device":"phone|laptop","screen":{"appName","metrics":[≤2 {"label","value"}],"rows":[≤4]}}
+{"type":"offer-price-reveal","label"?,"oldPrice"?,"newPrice","badge"?,"note"?,"urgency"?}
+{"type":"steps-timeline","title","steps":[2-4 {"title","text"?}]}
+{"type":"cta-outro","headline","cta","keyword"?,"website"?,"whatsapp"?}
+icon: sparkles zap rocket star heart shield clock gift tag percent check trending-up users phone globe smartphone laptop coffee shopping-bag truck wallet chart message camera map-pin calendar graduation-cap dumbbell home car utensils scissors stethoscope code bot flame crown lock bell target lightbulb award music
+Hook = scroll-stopper (bold claim, question, shocking number or "Stop doing X"). Titles ≤7 words. Missing phone/site: +91 90000 00000 / yourbrand.in. Optional "narration" per scene only if the spoken line should differ from "say" (Hindi words in Devanagari).`;
+}
+
+
+/* ===================== page UI ===================== */
+const $ = (id) => document.getElementById(id);
+const IN_CLAUDE = !!window.claude;
+const S = { reels: [], R: [], sel: 0, shuffle: [], voice: [], music: null, playing: false, f: 0, last: 0, busy: false, abort: null, dl: null };
+THEME_IDS.forEach((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('last').appendChild(o); });
+if (IN_CLAUDE) { $('elBox').hidden = true; $('elBlocked').hidden = false; claude.use('downloads').then((d) => (S.dl = d)).catch(() => {}); }
+
+async function fontsReady() { try { await Promise.all(['800 40px "Plus Jakarta Sans"', '700 40px Inter', '800 40px Inter', '600 40px "JetBrains Mono"', '700 40px "Playfair Display"'].map((f) => document.fonts.load(f))); } catch {} }
+async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; } }
+
+$('copyPrompt').onclick = async () => {
+  const p = buildPrompt({ topic: $('topic').value.trim(), style: $('look').value.trim(), n: +$('count').value, last: $('last').value });
+  const ok = await copy(p);
+  $('copyMsg').textContent = ok ? 'Copied! Ab apne Claude chat mein paste karke bhejo.' : 'Copy nahi hua. Prompt neeche box mein hai, select karke copy karo.';
+  if (!ok) $('json').value = p;
+};
+$('pasteBtn').onclick = async () => { try { $('json').value = await navigator.clipboard.readText(); load(); } catch { $('jsonErr').textContent = 'Paste allow nahi hua. Box mein long-press karke Paste karo.'; } };
+
+function rebuild(i) {
+  const v = S.voice[i];
+  S.R[i] = prepare(S.reels[i], { shuffle: S.shuffle[i] || 0, voiceSec: v ? v.duration : 0 });
+}
+function load() {
+  $('jsonErr').textContent = '';
+  try {
+    S.reels = parseReels($('json').value); S.R = []; S.shuffle = S.reels.map(() => 0); S.voice = S.reels.map(() => null);
+    S.reels.forEach((_, i) => rebuild(i)); S.sel = 0;
+  } catch (e) { $('jsonErr').textContent = e.message; $('pvWrap').hidden = true; $('render').disabled = true; return; }
+  chips(); $('pvWrap').hidden = false; $('render').disabled = false; S.f = 0; draw();
+  $('last').value = S.R[S.R.length - 1].tid;
+}
+$('load').onclick = load;
+$('json').addEventListener('paste', () => setTimeout(load, 50));
+function chips() {
+  const c = $('chips'); c.textContent = '';
+  S.R.forEach((R, i) => { const b = document.createElement('button'); b.className = 'chip' + (i === S.sel ? ' on' : ''); b.textContent = `${i + 1}. ${R.slug}`; b.onclick = () => { S.sel = i; S.f = 0; chips(); draw(); syncVoiceInput(); }; c.appendChild(b); });
+}
+function syncVoiceInput() { $('voiceFile').value = ''; }
+const pv = $('pv'), pctx = pv.getContext('2d');
+function draw() {
+  const R = S.R[S.sel]; if (!R) return;
+  drawFrame(pctx, R, Math.min(S.f, R.tl.total - 1), 0.5);
+  $('scrub').max = R.tl.total - 1; $('scrub').value = S.f;
+  const v = S.voice[S.sel];
+  $('meta').textContent = `${(R.tl.total / R.tl.fps).toFixed(1)}s · ${R.tid} · bg ${R.bg} · ${R.th.motion}${v ? ' · voice ' + v.duration.toFixed(1) + 's' : ''}`;
+}
+$('scrub').oninput = (e) => { S.f = +e.target.value; draw(); };
+$('play').onclick = () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play'; if (S.playing) { S.t0 = performance.now() - (S.f / 30) * 1000; requestAnimationFrame(loop); } };
+function loop(now) {
+  if (!S.playing) return; const R = S.R[S.sel]; if (!R) return;
+  S.f = Math.floor(((now - S.t0) / 1000) * R.tl.fps); if (S.f >= R.tl.total) { S.f = 0; S.t0 = now; }
+  draw(); requestAnimationFrame(loop);
+}
+$('shuffle').onclick = () => { if (!S.R.length) return; S.shuffle[S.sel] = (S.shuffle[S.sel] || 0) + 1; rebuild(S.sel); S.f = Math.min(S.f, S.R[S.sel].tl.total - 1); draw(); };
+
+$('voiceFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f || !S.R.length) return;
+  try { S.voice[S.sel] = await decodeFile(f); rebuild(S.sel); draw(); $('rmsg').textContent = `Voice lag gayi: reel ${S.sel + 1}.`; } catch { $('rmsg').textContent = 'Yeh audio file khul nahi rahi. MP3 try karo.'; }
+};
+$('musicFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { S.music = await decodeFile(f); $('rmsg').textContent = 'Music lag gaya.'; } catch { $('rmsg').textContent = 'Music file khul nahi rahi.'; } };
+$('copyScript').onclick = async () => { if (!S.reels.length) return ($('rmsg').textContent = 'Pehle JSON load karo.'); $('rmsg').textContent = (await copy(voiceScript(S.reels[S.sel]))) ? 'Voice script copied.' : 'Copy nahi hua.'; };
+$('elVoice').onchange = () => { if ($('elVoice').value === 'custom') $('elId').focus(); };
+$('elGo').onclick = async () => {
+  const key = $('elKey').value.trim(); if (!key) return ($('elMsg').textContent = 'Pehle key daalo.'); if (!S.reels.length) return ($('elMsg').textContent = 'Pehle JSON load karo.');
+  $('elGo').disabled = true;
+  try {
+    for (let i = 0; i < S.reels.length; i++) {
+      $('elMsg').textContent = `Voice ban rahi hai: reel ${i + 1}/${S.reels.length}…`;
+      const cfg = { ...S.reels[i], voice: { ...(S.reels[i].voice || {}), voice: $('elVoice').value === 'custom' ? undefined : $('elVoice').value } };
+      const file = await elevenLabs(key, cfg, $('elVoice').value === 'custom' ? $('elId').value : '');
+      S.voice[i] = await decodeFile(file); rebuild(i);
+    }
+    $('elMsg').textContent = 'Voice ready. Ab Render dabao.'; draw();
+  } catch (e) { $('elMsg').textContent = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'ElevenLabs tak nahi pahunch paaye (browser ne roka). Script copy karke MP3 upload karo.' : e.message; }
+  $('elGo').disabled = false;
+};
+
+canDo4K().then((ok) => { if (!ok) { $('q4k').disabled = true; $('q4k').textContent = '4K (is phone par nahi)'; } });
+$('stop').onclick = () => S.abort?.abort();
+$('render').onclick = async () => {
+  if (S.busy || !S.R.length) return; S.busy = true; S.playing = false; $('play').textContent = 'Play';
+  $('render').disabled = true; $('stop').hidden = false; S.abort = new AbortController();
+  await fontsReady(); const scale = +$('q').value; let lock = null;
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  try {
+    for (let i = 0; i < S.R.length; i++) {
+      const R = S.R[i], tag = S.R.length > 1 ? `Reel ${i + 1}/${S.R.length}: ` : '';
+      $('rmsg').textContent = tag + 'sound taiyaar…';
+      const audio = await mixAudio(R, { voice: S.voice[i], music: S.music, whoosh: $('whoosh').checked });
+      const prog = (p) => { $('prog').style.width = ((i + p) / S.R.length) * 100 + '%'; $('rmsg').textContent = `${tag}${Math.round(p * 100)}%`; };
+      let out = await exportWebCodecs(R, scale, audio, prog, S.abort.signal);
+      if (!out) { $('rmsg').textContent = tag + 'live recording (real time)…'; out = await exportRecorder(R, scale, audio, prog, S.abort.signal); }
+      addOut(R, out, scale);
+    }
+    $('rmsg').innerHTML = '<span class="ok">Done!</span> Neeche Download dabao.';
+  } catch (e) { $('rmsg').textContent = e.message === 'Cancelled' ? 'Ruk gaya.' : 'Render fail: ' + (e.message || e); }
+  try { await lock?.release(); } catch {}
+  S.busy = false; $('render').disabled = false; $('stop').hidden = true;
+};
+function addOut(R, out, scale) {
+  const name = `${R.slug}-${scale > 1 ? '4k' : 'hd'}.${out.ext}`, url = URL.createObjectURL(out.blob);
+  const box = document.createElement('div'); box.className = 'out';
+  const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; box.appendChild(v);
+  const info = document.createElement('p'); info.className = 'hint'; info.textContent = `${name} · ${(out.blob.size / 1048576).toFixed(1)} MB · ${out.how}`; box.appendChild(info);
+  const row = document.createElement('div'); row.className = 'row';
+  const dl = document.createElement('button'); dl.className = 'p'; dl.textContent = 'Download';
+  dl.onclick = async () => {
+    if (S.dl) { try { await S.dl.save({ filename: name, data: out.blob }); info.textContent = name + ' · saved'; } catch (e) { info.textContent = 'Save nahi hua (' + (e?.code || e?.message || 'declined') + '). Video par long-press karke Download try karo.'; } return; }
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  };
+  row.appendChild(dl);
+  const file = new File([out.blob], name, { type: out.blob.type });
+  if (!S.dl && navigator.canShare?.({ files: [file] })) { const sh = document.createElement('button'); sh.textContent = 'Share / Save'; sh.onclick = () => navigator.share({ files: [file], title: R.slug }).catch(() => {}); row.appendChild(sh); }
+  box.appendChild(row); $('outs').prepend(box);
+}
+window.__studio = { S, load, prepare, drawFrame, exportWebCodecs, mixAudio, parseReels };
+</script>
+</body>
+</html>

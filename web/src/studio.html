@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel Studio</title>
+<meta name="claude:search" content="Reel Studio: paste the JSON your Claude wrote and render a 9:16 Instagram reel MP4 on your phone, with optional voice.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#0f172a;--mut:#5b6475;--line:#e3e7ef;--acc:#4f46e5;--acc2:#06b6d4;--ok:#059669;--bad:#dc2626;--in:#f1f3f8}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--card:#141824;--ink:#eef1f7;--mut:#9aa3b5;--line:#252b3b;--acc:#818cf8;--acc2:#22d3ee;--ok:#34d399;--bad:#f87171;--in:#1b2030}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:16px 14px 80px}
+h1{font:800 26px "Plus Jakarta Sans",Inter,sans-serif;margin:6px 0 2px;letter-spacing:-.02em}
+h1 b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card h2{font:800 16px "Plus Jakarta Sans",Inter,sans-serif;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--acc);color:#fff;font-size:13px}
+label{display:block;font-weight:600;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:110px;font:12px/1.4 "JetBrains Mono",monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button{font:700 15px Inter,sans-serif;border:0;border-radius:12px;padding:12px 14px;background:var(--in);color:var(--ink);border:1px solid var(--line);cursor:pointer}
+button.p{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0}
+button:disabled{opacity:.45}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px;white-space:pre-wrap}.ok{color:var(--ok);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700}.chip.on{background:var(--acc);color:#fff;border-color:transparent}
+.stage{display:flex;justify-content:center;margin-top:10px}
+canvas#pv{width:min(70vw,300px);aspect-ratio:9/16;border-radius:16px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+input[type=range]{padding:0;background:none;border:0}
+.bar{height:10px;border-radius:6px;background:var(--in);overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.out{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.out video{width:100%;max-height:60vh;border-radius:14px;background:#000}
+details summary{cursor:pointer;font-weight:700}
+.tag{font-size:12px;color:var(--mut)}
+.warn{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Reel <b>Studio</b></h1>
+  <p class="sub">Claude se JSON lo, yahan paste karo, aur reel ka MP4 seedha apne phone par banao. Kuch upload nahi hota, sab aapke browser mein banta hai.</p>
+
+  <section class="card">
+    <h2><span class="n">1</span>Claude se JSON lo</h2>
+    <p class="hint" style="margin-top:0">Apne Claude ko bas GitHub link aur topic do. Ya neeche wala chhota prompt copy karke bhejo (kam credits lagte hain).</p>
+    <label for="topic">Topic</label><input id="topic" placeholder="e.g. Mera cafe, 30% off weekend offer">
+    <label for="look">Look (optional)</label><input id="look" placeholder="e.g. dark black + gold, premium, bold font">
+    <div class="row">
+      <div><label for="count">Kitne reels</label><select id="count"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+      <div><label for="last">Pichhli theme</label><select id="last"><option value="">—</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="p" id="copyPrompt">Copy prompt</button></div>
+    <p class="hint" id="copyMsg"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>JSON paste karo</h2>
+    <textarea id="json" placeholder='Claude ka poora jawab yahan paste karo ({"slug":...} ya [ {...}, {...} ])'></textarea>
+    <div class="row" style="margin-top:8px"><button class="p" id="load">Load</button><button id="pasteBtn">Paste</button></div>
+    <div class="err" id="jsonErr"></div>
+    <div class="chips" id="chips"></div>
+    <div id="pvWrap" hidden>
+      <div class="stage"><canvas id="pv" width="540" height="960"></canvas></div>
+      <div class="row" style="margin-top:8px"><button id="play">Play</button><button id="shuffle">New look</button></div>
+      <input type="range" id="scrub" min="0" max="100" value="0">
+      <p class="hint" id="meta"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Voice / music <span class="tag">(optional)</span></h2>
+    <label for="voiceFile">Is reel ki voice (MP3/M4A/WAV)</label><input type="file" id="voiceFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg">
+    <label for="musicFile">Background music (sab reels ke liye)</label><input type="file" id="musicFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg">
+    <label class="row" style="color:var(--ink);font-weight:600"><input type="checkbox" id="whoosh" checked style="width:auto;flex:0"> Halki whoosh sound har scene change par</label>
+    <div class="row" style="margin-top:8px"><button id="copyScript">Copy voice script</button></div>
+    <p class="hint">Script ko ElevenLabs app/website mein paste karke MP3 banao, phir upar upload karo.</p>
+    <details id="elBox" style="margin-top:12px">
+      <summary>Apni ElevenLabs key se auto voice</summary>
+      <div class="warn">Key sirf is page mein daalo. Claude chat mein key kabhi paste mat karo. Key save nahi hoti, page band karte hi hat jaati hai. Har voice aapke ElevenLabs credits se banti hai.</div>
+      <label for="elKey">ElevenLabs API key</label><input id="elKey" type="password" autocomplete="off" placeholder="sk_...">
+      <div class="row">
+        <div><label for="elVoice">Voice</label><select id="elVoice"><option value="male">Male (natural)</option><option value="female">Female (natural)</option><option value="custom">Meri voice ID</option></select></div>
+        <div><label for="elId">Voice ID</label><input id="elId" placeholder="optional"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="elGo">Sab reels ki voice banao</button></div>
+      <p class="hint" id="elMsg"></p>
+    </details>
+    <p class="hint" id="elBlocked" hidden>Claude ke andar khule page se ElevenLabs call nahi ho sakta. Voice ke liye script copy karo aur MP3 upload karo, ya yeh page GitHub link se kholo.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Video banao</h2>
+    <div class="row"><div><label for="q">Quality</label><select id="q"><option value="1">Full HD 1080×1920</option><option value="2" id="q4k">4K 2160×3840</option></select></div></div>
+    <div class="row" style="margin-top:10px"><button class="p" id="render" disabled>Render MP4</button><button id="stop" hidden>Stop</button></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="hint" id="rmsg">Render ke time screen on rakho aur yeh tab khula rakho.</p>
+    <div id="outs"></div>
+  </section>
+  <p class="hint" style="text-align:center">Made for phones. Video kahin upload nahi hota.</p>
+</main>
+<script>/*@MUXER@*/</script>
+<script>
+/*@ICONS@*/
+/*@APP@*/
+
+/* ===================== page UI ===================== */
+const $ = (id) => document.getElementById(id);
+const IN_CLAUDE = !!window.claude;
+const S = { reels: [], R: [], sel: 0, shuffle: [], voice: [], music: null, playing: false, f: 0, last: 0, busy: false, abort: null, dl: null };
+THEME_IDS.forEach((t) => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('last').appendChild(o); });
+if (IN_CLAUDE) { $('elBox').hidden = true; $('elBlocked').hidden = false; claude.use('downloads').then((d) => (S.dl = d)).catch(() => {}); }
+
+async function fontsReady() { try { await Promise.all(['800 40px "Plus Jakarta Sans"', '700 40px Inter', '800 40px Inter', '600 40px "JetBrains Mono"', '700 40px "Playfair Display"'].map((f) => document.fonts.load(f))); } catch {} }
+async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok; } }
+
+$('copyPrompt').onclick = async () => {
+  const p = buildPrompt({ topic: $('topic').value.trim(), style: $('look').value.trim(), n: +$('count').value, last: $('last').value });
+  const ok = await copy(p);
+  $('copyMsg').textContent = ok ? 'Copied! Ab apne Claude chat mein paste karke bhejo.' : 'Copy nahi hua. Prompt neeche box mein hai, select karke copy karo.';
+  if (!ok) $('json').value = p;
+};
+$('pasteBtn').onclick = async () => { try { $('json').value = await navigator.clipboard.readText(); load(); } catch { $('jsonErr').textContent = 'Paste allow nahi hua. Box mein long-press karke Paste karo.'; } };
+
+function rebuild(i) {
+  const v = S.voice[i];
+  S.R[i] = prepare(S.reels[i], { shuffle: S.shuffle[i] || 0, voiceSec: v ? v.duration : 0 });
+}
+function load() {
+  $('jsonErr').textContent = '';
+  try {
+    S.reels = parseReels($('json').value); S.R = []; S.shuffle = S.reels.map(() => 0); S.voice = S.reels.map(() => null);
+    S.reels.forEach((_, i) => rebuild(i)); S.sel = 0;
+  } catch (e) { $('jsonErr').textContent = e.message; $('pvWrap').hidden = true; $('render').disabled = true; return; }
+  chips(); $('pvWrap').hidden = false; $('render').disabled = false; S.f = 0; draw();
+  $('last').value = S.R[S.R.length - 1].tid;
+}
+$('load').onclick = load;
+$('json').addEventListener('paste', () => setTimeout(load, 50));
+function chips() {
+  const c = $('chips'); c.textContent = '';
+  S.R.forEach((R, i) => { const b = document.createElement('button'); b.className = 'chip' + (i === S.sel ? ' on' : ''); b.textContent = `${i + 1}. ${R.slug}`; b.onclick = () => { S.sel = i; S.f = 0; chips(); draw(); syncVoiceInput(); }; c.appendChild(b); });
+}
+function syncVoiceInput() { $('voiceFile').value = ''; }
+const pv = $('pv'), pctx = pv.getContext('2d');
+function draw() {
+  const R = S.R[S.sel]; if (!R) return;
+  drawFrame(pctx, R, Math.min(S.f, R.tl.total - 1), 0.5);
+  $('scrub').max = R.tl.total - 1; $('scrub').value = S.f;
+  const v = S.voice[S.sel];
+  $('meta').textContent = `${(R.tl.total / R.tl.fps).toFixed(1)}s · ${R.tid} · bg ${R.bg} · ${R.th.motion}${v ? ' · voice ' + v.duration.toFixed(1) + 's' : ''}`;
+}
+$('scrub').oninput = (e) => { S.f = +e.target.value; draw(); };
+$('play').onclick = () => { S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play'; if (S.playing) { S.t0 = performance.now() - (S.f / 30) * 1000; requestAnimationFrame(loop); } };
+function loop(now) {
+  if (!S.playing) return; const R = S.R[S.sel]; if (!R) return;
+  S.f = Math.floor(((now - S.t0) / 1000) * R.tl.fps); if (S.f >= R.tl.total) { S.f = 0; S.t0 = now; }
+  draw(); requestAnimationFrame(loop);
+}
+$('shuffle').onclick = () => { if (!S.R.length) return; S.shuffle[S.sel] = (S.shuffle[S.sel] || 0) + 1; rebuild(S.sel); S.f = Math.min(S.f, S.R[S.sel].tl.total - 1); draw(); };
+
+$('voiceFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f || !S.R.length) return;
+  try { S.voice[S.sel] = await decodeFile(f); rebuild(S.sel); draw(); $('rmsg').textContent = `Voice lag gayi: reel ${S.sel + 1}.`; } catch { $('rmsg').textContent = 'Yeh audio file khul nahi rahi. MP3 try karo.'; }
+};
+$('musicFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { S.music = await decodeFile(f); $('rmsg').textContent = 'Music lag gaya.'; } catch { $('rmsg').textContent = 'Music file khul nahi rahi.'; } };
+$('copyScript').onclick = async () => { if (!S.reels.length) return ($('rmsg').textContent = 'Pehle JSON load karo.'); $('rmsg').textContent = (await copy(voiceScript(S.reels[S.sel]))) ? 'Voice script copied.' : 'Copy nahi hua.'; };
+$('elVoice').onchange = () => { if ($('elVoice').value === 'custom') $('elId').focus(); };
+$('elGo').onclick = async () => {
+  const key = $('elKey').value.trim(); if (!key) return ($('elMsg').textContent = 'Pehle key daalo.'); if (!S.reels.length) return ($('elMsg').textContent = 'Pehle JSON load karo.');
+  $('elGo').disabled = true;
+  try {
+    for (let i = 0; i < S.reels.length; i++) {
+      $('elMsg').textContent = `Voice ban rahi hai: reel ${i + 1}/${S.reels.length}…`;
+      const cfg = { ...S.reels[i], voice: { ...(S.reels[i].voice || {}), voice: $('elVoice').value === 'custom' ? undefined : $('elVoice').value } };
+      const file = await elevenLabs(key, cfg, $('elVoice').value === 'custom' ? $('elId').value : '');
+      S.voice[i] = await decodeFile(file); rebuild(i);
+    }
+    $('elMsg').textContent = 'Voice ready. Ab Render dabao.'; draw();
+  } catch (e) { $('elMsg').textContent = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'ElevenLabs tak nahi pahunch paaye (browser ne roka). Script copy karke MP3 upload karo.' : e.message; }
+  $('elGo').disabled = false;
+};
+
+canDo4K().then((ok) => { if (!ok) { $('q4k').disabled = true; $('q4k').textContent = '4K (is phone par nahi)'; } });
+$('stop').onclick = () => S.abort?.abort();
+$('render').onclick = async () => {
+  if (S.busy || !S.R.length) return; S.busy = true; S.playing = false; $('play').textContent = 'Play';
+  $('render').disabled = true; $('stop').hidden = false; S.abort = new AbortController();
+  await fontsReady(); const scale = +$('q').value; let lock = null;
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  try {
+    for (let i = 0; i < S.R.length; i++) {
+      const R = S.R[i], tag = S.R.length > 1 ? `Reel ${i + 1}/${S.R.length}: ` : '';
+      $('rmsg').textContent = tag + 'sound taiyaar…';
+      const audio = await mixAudio(R, { voice: S.voice[i], music: S.music, whoosh: $('whoosh').checked });
+      const prog = (p) => { $('prog').style.width = ((i + p) / S.R.length) * 100 + '%'; $('rmsg').textContent = `${tag}${Math.round(p * 100)}%`; };
+      let out = await exportWebCodecs(R, scale, audio, prog, S.abort.signal);
+      if (!out) { $('rmsg').textContent = tag + 'live recording (real time)…'; out = await exportRecorder(R, scale, audio, prog, S.abort.signal); }
+      addOut(R, out, scale);
+    }
+    $('rmsg').innerHTML = '<span class="ok">Done!</span> Neeche Download dabao.';
+  } catch (e) { $('rmsg').textContent = e.message === 'Cancelled' ? 'Ruk gaya.' : 'Render fail: ' + (e.message || e); }
+  try { await lock?.release(); } catch {}
+  S.busy = false; $('render').disabled = false; $('stop').hidden = true;
+};
+function addOut(R, out, scale) {
+  const name = `${R.slug}-${scale > 1 ? '4k' : 'hd'}.${out.ext}`, url = URL.createObjectURL(out.blob);
+  const box = document.createElement('div'); box.className = 'out';
+  const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; box.appendChild(v);
+  const info = document.createElement('p'); info.className = 'hint'; info.textContent = `${name} · ${(out.blob.size / 1048576).toFixed(1)} MB · ${out.how}`; box.appendChild(info);
+  const row = document.createElement('div'); row.className = 'row';
+  const dl = document.createElement('button'); dl.className = 'p'; dl.textContent = 'Download';
+  dl.onclick = async () => {
+    if (S.dl) { try { await S.dl.save({ filename: name, data: out.blob }); info.textContent = name + ' · saved'; } catch (e) { info.textContent = 'Save nahi hua (' + (e?.code || e?.message || 'declined') + '). Video par long-press karke Download try karo.'; } return; }
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  };
+  row.appendChild(dl);
+  const file = new File([out.blob], name, { type: out.blob.type });
+  if (!S.dl && navigator.canShare?.({ files: [file] })) { const sh = document.createElement('button'); sh.textContent = 'Share / Save'; sh.onclick = () => navigator.share({ files: [file], title: R.slug }).catch(() => {}); row.appendChild(sh); }
+  box.appendChild(row); $('outs').prepend(box);
+}
+window.__studio = { S, load, prepare, drawFrame, exportWebCodecs, mixAudio, parseReels };
+</script>
+</body>
+</html>

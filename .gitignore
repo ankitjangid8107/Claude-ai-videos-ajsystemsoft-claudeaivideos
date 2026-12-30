@@ -1,4 +1,7 @@
 node_modules
 out
+output
 .remotion
 *.log
+previews/*/
+public/voice/
